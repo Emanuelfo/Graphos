@@ -1,0 +1,60 @@
+/* Casa da trilha: variantes por estado. O desenho (ilustração com falso 3D) está em js/ui/casa.js.
+   Aqui ficam só as cores chapadas de cada estado, os ícones e a interação. Nada de gradientes ou sombras difusas.
+   Cores derivadas dos tokens do Graphos (--rosa, --rosa-claro). */
+.no {
+  /* bloqueada (padrão): cinza azulado apagado */
+  --casa-luz: #4b5a76;
+  --casa-topo: #3b4862;
+  --casa-lado: #28324a;
+  --casa-icone: #8694ae;
+  position: absolute; z-index: 3;
+  width: var(--no); height: var(--no); padding: 0;
+  transform: translate(-50%, -50%);
+  color: #fff; background: none; border: 0; border-radius: 22%;
+  transition: transform .12s ease;
+  -webkit-tap-highlight-color: transparent;
+}
+.no--escura { --casa-luz: #44526e; --casa-topo: #364259; }
+
+/* concluída e atual: rosa principal do Graphos, laterais em rosa mais escuro */
+.no--concluido, .no--proximo, .no--disponivel {
+  --casa-luz: var(--rosa-claro);
+  --casa-topo: var(--rosa);
+  --casa-lado: color-mix(in srgb, var(--rosa) 64%, #3d0530);
+  --casa-icone: #fff;
+}
+
+.casa { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+
+/* ícones: formas cheias, brancas, com sombra dura na cor da lateral (sem desfoque) */
+.no__icone {
+  position: absolute; left: 50%; top: 41%; transform: translate(-50%, -50%);
+  display: grid; place-items: center; color: var(--casa-icone);
+  filter: drop-shadow(0 2.5px 0 var(--casa-lado));
+}
+.no__icone svg { stroke-width: 3; }
+.no--bloqueado .no__icone { color: #8a98b2; }
+
+/* fase atual: anel chapado ao redor da casa e cavalo branco centralizado */
+.no--proximo::before {
+  content: ""; position: absolute; inset: -7px -7px -9px; z-index: -1;
+  border: 3px solid var(--rosa-claro); border-radius: 30%; opacity: .45; pointer-events: none;
+}
+.cavalo {
+  position: absolute; left: 50%; bottom: 33%; width: 82%; transform: translateX(-54%);
+  overflow: visible; pointer-events: none; filter: drop-shadow(0 2.5px 0 var(--casa-lado));
+}
+
+/* interação */
+.no:hover:not(.no--bloqueado) { transform: translate(-50%, calc(-50% - 3px)); }
+.no:active:not(.no--bloqueado) { transform: translate(-50%, calc(-50% + 2px)); }
+.no--bloqueado { cursor: not-allowed; }
+.no:focus-visible { outline: none; }
+.no:focus-visible::after { content: ""; position: absolute; inset: -6px; border: 3px solid #fff; border-radius: 30%; pointer-events: none; }
+
+/* entrada da seção 7: anel violeta por fora do anel da fase atual */
+.no--entrada::after {
+  content: ""; position: absolute; inset: -12px -12px -14px; border: 2px solid var(--irregular); border-radius: 32%;
+  pointer-events: none;
+}
+@media (prefers-reduced-motion: reduce) { .no { transition: none; } }

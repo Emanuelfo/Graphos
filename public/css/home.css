@@ -23,17 +23,17 @@ body[data-secao-atual="irregulares"] .trilha-cabecalho { border-bottom-color: va
 
 /* ---------- Trilha ---------- */
 .trilha {
-  --no: 60px; --no-proximo: 74px;
+  --no: 60px;
   position: relative;
   width: 100%; max-width: 520px;
   margin: 16px auto 0;
 }
 .trilha__linhas { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 .trilha__linhas line {
-  stroke: #34435c; stroke-width: 6; stroke-linecap: round;
+  stroke: #46567a; stroke-width: 2.5; stroke-linecap: round;
   vector-effect: non-scaling-stroke;
 }
-.trilha__linhas line.aresta--feita { stroke: var(--rosa); }
+.trilha__linhas line.aresta--feita { stroke: var(--rosa); stroke-width: 3; }
 .trilha__linhas line.aresta--irregular:not(.aresta--feita) { stroke: #4a4f7a; stroke-dasharray: 2 12; }
 
 /* ---------- Faixas de seção ---------- */
@@ -80,7 +80,7 @@ body[data-secao-atual="irregulares"] .trilha-cabecalho { border-bottom-color: va
 .fantasma {
   position: absolute; z-index: 1;
   width: 38px; height: 38px; transform: translate(-50%, -50%);
-  border: 2px dashed rgba(167, 139, 250, 0.6); border-radius: 50%;
+  border: 2px dashed rgba(167, 139, 250, 0.6); border-radius: 8px;
   pointer-events: none;
 }
 .fantasma::before, .fantasma::after {
@@ -89,54 +89,13 @@ body[data-secao-atual="irregulares"] .trilha-cabecalho { border-bottom-color: va
 }
 .fantasma::after { transform: translate(-50%, -50%) rotate(-45deg); }
 
-/* ---------- Vértices ---------- */
-.no {
-  position: absolute; z-index: 3;
-  width: var(--no); height: var(--no);
-  transform: translate(-50%, -50%);
-  display: grid; place-items: center; padding: 0;
-  border-radius: 50%; border: 3px solid transparent;
-  background: var(--rosa); color: #fff;
-  transition: transform 0.15s ease, background 0.15s ease;
-}
-.no__icone { display: grid; place-items: center; }
-.no:hover:not(.no--bloqueado) { transform: translate(-50%, -50%) scale(1.07); }
-.no:active:not(.no--bloqueado) { transform: translate(-50%, -50%) scale(0.96); }
-
-.no--concluido { background: var(--rosa); }
-.no--disponivel { background: var(--fundo); border-color: var(--rosa); color: var(--rosa-claro); }
-.no--proximo {
-  width: var(--no-proximo); height: var(--no-proximo);
-  background: var(--rosa-claro);
-  box-shadow: 0 0 0 6px var(--fundo), 0 0 0 9px var(--rosa);
-}
-.no--proximo::after {
-  content: ""; position: absolute; inset: -16px;
-  border: 3px solid var(--rosa-claro); border-radius: 50%;
-  opacity: 0; animation: pulso 2.2s ease-out infinite;
-}
-@keyframes pulso { 0% { transform: scale(0.86); opacity: 0.7; } 100% { transform: scale(1.12); opacity: 0; } }
-.no--bloqueado { background: var(--superficie-2); color: #5b6a82; cursor: not-allowed; }
-
+/* ---------- Vértices: casas 3D (ver css/casa.css) ---------- */
 .no__chamada {
-  position: absolute; bottom: calc(100% + 16px); left: 50%; transform: translateX(-50%);
-  padding: 4px 12px; background: var(--texto); color: var(--rosa);
-  font-size: 0.8rem; font-weight: 600; letter-spacing: 0.02em; text-transform: uppercase;
-  border-radius: var(--raio-p); pointer-events: none; white-space: nowrap;
-}
-.no__chamada::after {
-  content: ""; position: absolute; top: 100%; left: 50%; margin-left: -6px;
-  border: 6px solid transparent; border-top-color: var(--texto);
+  position: absolute; top: calc(100% + 12px); left: 50%; transform: translateX(-50%);
+  padding: 2px 10px; background: var(--texto); color: #8b1766;
+  font-size: .72rem; font-weight: 600; border-radius: var(--raio-pilula); pointer-events: none; white-space: nowrap;
 }
 
-/* Vértice de entrada da seção 7: forma própria (quadrado arredondado) com duplo anel violeta e brilho */
-.no--entrada {
-  border-radius: 28%;
-  box-shadow: 0 0 0 5px var(--fundo), 0 0 0 8px var(--irregular), 0 0 22px 4px rgba(167, 139, 250, 0.45);
-}
-.no--entrada.no--bloqueado { box-shadow: 0 0 0 5px var(--fundo), 0 0 0 8px rgba(167, 139, 250, 0.45); }
-.no--entrada.no--proximo { box-shadow: 0 0 0 6px var(--fundo), 0 0 0 10px var(--irregular), 0 0 26px 6px rgba(167, 139, 250, 0.5); }
-.no--entrada::after { border-radius: 28%; border-color: var(--irregular); }
 
 /* ---------- Janela da fase ---------- */
 .fase-info {
@@ -163,7 +122,7 @@ body[data-secao-atual="irregulares"] .trilha-cabecalho { border-bottom-color: va
 .fase-info__nota { color: var(--texto-suave); font-size: 0.78rem; }
 
 @media (min-width: 720px) {
-  .trilha { --no: 68px; --no-proximo: 84px; max-width: 640px; }
+  .trilha { --no: 68px; max-width: 640px; }
   .secao-banner h2 { font-size: 1.15rem; }
   .trilha-nome { font-size: 1.4rem; }
 }

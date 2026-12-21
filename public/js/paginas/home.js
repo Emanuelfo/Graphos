@@ -34,11 +34,35 @@
   var rotuloEstado = { concluido: "concluída", proximo: "próxima", disponivel: "disponível", bloqueado: "bloqueada" };
   function tipo(p) { return AP.tipos[p.page] || { rotulo: "Atividade", icone: "lab" }; }
   function iconeNo(p, est) {
-    if (est === "concluido") return G.icone("check", 28);
-    if (est === "bloqueado") return G.icone("cadeado", 22);
-    return G.icone(tipo(p).icone, est === "proximo" ? 32 : 26);
+    if (est === "concluido") return G.casa.check(28);
+    if (est === "bloqueado") return G.casa.cadeado(24);
+    return G.icone(tipo(p).icone, 24);
   }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  /* ---------- Peça de cavalo (indicador da fase atual) ---------- */
+  var CAVALO = '<svg class="cavalo" viewBox="0 0 100 126" aria-hidden="true"><defs>' +
+    '<clipPath id="cv-corpo"><path d="M31 98C30 85 40 77 49 68C54 63 54 59 52 55C46 60 39 59 34 63C29 70 22 72 17 66C13 61 14 56 18 51L33 33C36 26 41 22 48 19L51 5L60 16C76 21 85 38 83 57C81 75 70 83 71 98Z"/></clipPath><clipPath id="cv-base"><path d="M28 97h46c3 0 4 9 0 9H28c-4 0-3-9 0-9Z"/><path d="M26 106h50c3 3 6 5 6 9q-31 7-62 0c0-4 3-6 6-9Z"/></clipPath></defs>' +
+    '<path d="M31 98C30 85 40 77 49 68C54 63 54 59 52 55C46 60 39 59 34 63C29 70 22 72 17 66C13 61 14 56 18 51L33 33C36 26 41 22 48 19L51 5L60 16C76 21 85 38 83 57C81 75 70 83 71 98Z" fill="#fff"/><path d="M28 97h46c3 0 4 9 0 9H28c-4 0-3-9 0-9Z" fill="#fff"/><path d="M26 106h50c3 3 6 5 6 9q-31 7-62 0c0-4 3-6 6-9Z" fill="#fff"/>' +
+    '<g clip-path="url(#cv-corpo)"><path d="M59 0H100V126H71C63 96 67 60 59 0Z" fill="#d3d9e8"/></g>' +
+    '<g clip-path="url(#cv-base)"><path d="M0 103H100V107H0ZM0 111H100V126H0Z" fill="#d3d9e8"/></g>' +
+    '<path d="M58 22C72 33 75 53 64 76" fill="none" stroke="#c0c8db" stroke-width="3.6" stroke-linecap="round"/>' +
+    '<circle cx="42" cy="36" r="3" fill="#39415c"/></svg>';
+
+  /* A peça só se desloca quando a fase atual mudou desde a última visita */
+  function mover() {
+    var atual = alvo.querySelector(".no--cavalo"), antes = null;
+    if (!atual) return;
+    try { antes = localStorage.getItem("graphos.cavalo"); localStorage.setItem("graphos.cavalo", atual.dataset.id); } catch (e) { return; }
+    var de = antes && antes !== atual.dataset.id && alvo.querySelector('.no[data-id="' + antes + '"]');
+    if (!de || reduz() || !atual.animate) return;
+    var a = de.getBoundingClientRect(), b = atual.getBoundingClientRect(), dx = a.left - b.left, dy = a.top - b.top;
+    atual.querySelector(".cavalo").animate([
+      { transform: "translate(" + dx + "px," + dy + "px)" },
+      { transform: "translate(" + dx / 2 + "px," + (dy / 2 - 28) + "px)" },
+      { transform: "none" }
+    ], { duration: 900, delay: 250, easing: "ease-in-out", fill: "backwards" });
+  }
 
   /* ---------- Desenho ---------- */
   function desenhar() {
@@ -80,15 +104,17 @@
       var p = J.phase(n.id), est = estado(n.id), t = tipo(p);
       var entrada = AP.destaque.irregulares && AP.destaque.irregulares.entrada && n.w.id === "irregulares" && n.k === 0;
       var chamada = est === "proximo" ? '<span class="no__chamada">Começar</span>' : "";
-      return '<button class="no no--' + est + (entrada ? " no--entrada" : "") + '" type="button" data-id="' + n.id + '"' +
+      var proxima = J.next(), aqui = proxima ? proxima.id === n.id : n.i === nos.length - 1;
+      return '<button class="no no--' + est + (aqui ? " no--cavalo" : "") + (n.i % 2 ? " no--escura" : "") + (entrada ? " no--entrada" : "") + '" type="button" data-id="' + n.id + '"' +
         (est === "bloqueado" ? ' aria-disabled="true"' : "") +
         ' style="left:' + n.x + "%;top:" + n.y + 'px" aria-label="Fase ' + n.id + ": " + esc(p.nome) + ", " + t.rotulo.toLowerCase() + ", " + rotuloEstado[est] +
-        (entrada ? ", entrada das derivações irregulares" : "") + '"><span class="no__icone">' + iconeNo(p, est) + "</span>" + chamada + "</button>";
+        (entrada ? ", entrada das derivações irregulares" : "") + '">' + G.casa.svg() + (aqui ? CAVALO : '<span class="no__icone">' + iconeNo(p, est) + "</span>") + chamada + "</button>";
     }).join("");
 
     alvo.style.height = altura + "px";
     alvo.innerHTML = fundo7 + '<svg class="trilha__linhas" viewBox="0 0 100 ' + altura + '" preserveAspectRatio="none" aria-hidden="true">' + linhas + "</svg>" +
       cenario + fantasmas + botoes;
+    mover();
     resumo();
     cabecalho();
   }
