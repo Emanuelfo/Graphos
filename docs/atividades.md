@@ -14,7 +14,7 @@ As 54 fases abrem em `paginas/fases/` (uma página por tipo de atividade, escolh
 | `combinatoria.html` | 8.3 | `combinatoria.js` |
 
 ## Como funciona
-1. Na trilha (`index.html`), tocar num vértice abre a janela da fase; **Começar/Continuar** leva a `paginas/fases/<atividade>.html?fase=<id>` e **Revisar** reabre fase já concluída (sem XP de novo).
+1. Na trilha (`index.html`), tocar num vértice de fase liberada e ainda não concluída (mesmo que já iniciada) entra direto em `paginas/fases/<atividade>.html?fase=<id>`. Numa fase concluída, uma janela pergunta se deseja refazê-la (**Cancelar** ou **Refazer fase**; sem XP de novo). Numa fase bloqueada, a janela diz o que concluir antes.
 2. `ui/fase.js` lê a fase pedida e **bloqueia** a atividade se o progresso salvo não a liberou (o bloqueio vem do motor, não do desenho).
 3. A atividade valida a resposta com a lógica matemática (`js/nucleo/`) e envia **evidências** ao motor (`Graphos.jornada.evidence`). Quando todas as evidências da fase chegam, o motor registra a conclusão, concede o XP uma única vez, libera a seguinte e avalia conquistas.
 4. O botão principal volta ao mapa. Tudo fica no `localStorage` (`graphos.jornada`).

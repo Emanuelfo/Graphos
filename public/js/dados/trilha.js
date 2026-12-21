@@ -4,7 +4,7 @@ window.Graphos = window.Graphos || {};
 
 Graphos.apresentacaoTrilha = {
   /* medidas verticais (px) */
-  espaco: 112, alturaBanner: 112, alturaPortal: 150, margemNo: 72, margemFim: 72,
+  espaco: 112, alturaTransicao: 72, margemNo: 64, margemFim: 60,
   /* posição horizontal (%) dos vértices, repetida dentro de cada seção para formar o percurso sinuoso */
   xs: [50, 30, 68, 36, 74, 46, 24, 60, 78, 40],
 
@@ -23,11 +23,6 @@ Graphos.apresentacaoTrilha = {
   /* tratamento visual especial por seção (chave = id da seção) */
   destaque: {
     irregulares: {
-      portal: {
-        selo: "Etapa avançada da investigação",
-        titulo: "Derivações irregulares",
-        texto: "Aqui o tabuleiro deixa de ser completo: casas somem, saltos são bloqueados e as soluções mudam."
-      },
       entrada: true,    /* primeiro vértice da seção ganha forma própria */
       fantasmas: true   /* casas removidas desenhadas ao lado do percurso */
     }

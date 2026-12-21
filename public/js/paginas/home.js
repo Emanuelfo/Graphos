@@ -6,11 +6,12 @@
   if (!J) { alvo.innerHTML = '<p class="vazio">Não foi possível carregar o motor da jornada.</p>'; return; }
 
   /* ---------- Layout (posições) ---------- */
-  var itens = [], nos = [], y = 0, fimIrregular = 0;
+  var itens = [], nos = [], y = 0, inicioIrregular = 0, fimIrregular = 0;
   J.WORLDS.forEach(function (w) {
-    var dest = AP.destaque[w.id];
-    if (dest && dest.portal) { itens.push({ t: "portal", w: w, y: y, d: dest.portal }); y += AP.alturaPortal; }
-    itens.push({ t: "banner", w: w, y: y }); y += AP.alturaBanner;
+    var inicio = y;
+    if (w.id === "irregulares") inicioIrregular = y;
+    itens.push({ w: w, y: inicio });
+    if (w.n > 1) y += AP.alturaTransicao; /* a primeira seção não tem transição */
     var yn = y + AP.margemNo;
     w.fases.forEach(function (id, k) {
       nos.push({ id: id, w: w, k: k, x: AP.xs[k % AP.xs.length], y: yn });
@@ -39,6 +40,9 @@
     return G.icone(tipo(p).icone, 24);
   }
   function esc(t) { return String(t).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); }
+
+  /* A atividade da fase abre em paginas/fases/ (o campo href dos dados usa o nome da atividade: "explorar.html?fase=3.1") */
+  function destino(p) { return "paginas/fases/" + esc(p.href); }
 
   /* ---------- Peça de cavalo (indicador da fase atual) ---------- */
   var CAVALO = '<svg class="cavalo" viewBox="0 0 100 126" aria-hidden="true"><defs>' +
@@ -73,24 +77,17 @@
       linhas += '<line class="' + cls + '" x1="' + a.x + '" y1="' + a.y + '" x2="' + b.x + '" y2="' + b.y + '"/>';
     }
 
-    var cenario = "";
-    itens.forEach(function (it) {
-      var w = it.w, feitas = w.fases.filter(function (id) { return J.isDone(id); }).length;
-      if (it.t === "portal") {
-        cenario += '<div class="portal" style="top:' + it.y + 'px"><span class="portal__selo">' + esc(it.d.selo) + "</span><h2>" + esc(it.d.titulo) +
-          "</h2><p>" + esc(it.d.texto) + "</p></div>";
-      } else {
-        cenario += '<section class="secao-banner secao-banner--' + w.id + '" data-secao="' + w.n + '" style="top:' + it.y + 'px">' +
-          '<span class="secao-banner__n">Seção ' + w.n + "</span><h2>" + esc(w.nome) + "</h2><p>" + esc(w.resumo) + "</p>" +
-          '<span class="secao-banner__prog" aria-label="' + feitas + " de " + w.fases.length + ' fases concluídas">' + feitas + "/" + w.fases.length + "</span></section>";
-      }
-    });
+    /* Entre uma seção e outra, só uma frase no caminho, montada com o objetivo real da seção */
+    var cenario = itens.slice(1).map(function (it) {
+      var o = it.w.objetivo;
+      return '<div class="transicao transicao--' + it.w.id + '" data-secao="' + it.w.n + '" style="top:' + it.y + 'px"><p>Agora você vai ' +
+        esc(o.charAt(0).toLowerCase() + o.slice(1)) + "</p></div>";
+    }).join("");
 
     /* Região tingida e casas removidas da seção 7 */
     var irr = AP.destaque.irregulares, fundo7 = "", fantasmas = "";
-    var itemIrr = itens.filter(function (it) { return it.t === "portal"; })[0];
-    if (irr && itemIrr) {
-      fundo7 = '<div class="regiao-irregular" aria-hidden="true" style="top:' + itemIrr.y + "px;height:" + (fimIrregular - itemIrr.y) + 'px"></div>';
+    if (irr) {
+      fundo7 = '<div class="regiao-irregular" aria-hidden="true" style="top:' + inicioIrregular + "px;height:" + (fimIrregular - inicioIrregular) + 'px"></div>';
       if (irr.fantasmas) {
         nos.filter(function (n) { return n.w.id === "irregulares"; }).forEach(function (n) {
           if (n.k % 2 !== 0) return;
@@ -105,10 +102,13 @@
       var entrada = AP.destaque.irregulares && AP.destaque.irregulares.entrada && n.w.id === "irregulares" && n.k === 0;
       var chamada = est === "proximo" ? '<span class="no__chamada">Começar</span>' : "";
       var proxima = J.next(), aqui = proxima ? proxima.id === n.id : n.i === nos.length - 1;
-      return '<button class="no no--' + est + (aqui ? " no--cavalo" : "") + (n.i % 2 ? " no--escura" : "") + (entrada ? " no--entrada" : "") + '" type="button" data-id="' + n.id + '"' +
+      /* Fase liberada e não concluída é um link: um clique já entra nela. Concluída e bloqueada abrem a janela. */
+      var direto = est === "proximo" || est === "disponivel";
+      var abre = direto ? '<a href="' + destino(p) + '" draggable="false"' : '<button type="button" aria-haspopup="dialog"';
+      return abre + ' class="no no--' + est + (aqui ? " no--cavalo" : "") + (n.i % 2 ? " no--escura" : "") + (entrada ? " no--entrada" : "") + '" data-id="' + n.id + '"' +
         (est === "bloqueado" ? ' aria-disabled="true"' : "") +
         ' style="left:' + n.x + "%;top:" + n.y + 'px" aria-label="Fase ' + n.id + ": " + esc(p.nome) + ", " + t.rotulo.toLowerCase() + ", " + rotuloEstado[est] +
-        (entrada ? ", entrada das derivações irregulares" : "") + '">' + G.casa.svg() + (aqui ? CAVALO : '<span class="no__icone">' + iconeNo(p, est) + "</span>") + chamada + "</button>";
+        (entrada ? ", entrada das derivações irregulares" : "") + '">' + G.casa.svg() + (aqui ? CAVALO : '<span class="no__icone">' + iconeNo(p, est) + "</span>") + chamada + (direto ? "</a>" : "</button>");
     }).join("");
 
     alvo.style.height = altura + "px";
@@ -116,7 +116,8 @@
       cenario + fantasmas + botoes;
     mover();
     resumo();
-    cabecalho();
+    observar();
+    cabecalho(true);
   }
   function resumo() {
     var r = J.summary();
@@ -125,73 +126,104 @@
     if (aviso) aviso.hidden = J.persistent;
   }
 
-  /* Cabeçalho fixo: mostra a seção que está na tela */
-  var secaoAtual = 0;
-  function cabecalho() {
+  /* Painel único: acompanha a seção que está em foco (um pouco acima do meio da área visível do mapa) */
+  var atual = -1;
+  function el(id) { return document.getElementById(id); }
+  function cabecalho(forcar) {
     var h = document.querySelector(".trilha-cabecalho");
-    var topo = (h ? h.offsetHeight : 0) + 8, baseY = alvo.getBoundingClientRect().top;
-    var n = J.next(), atual = null;
-    var banners = alvo.querySelectorAll(".secao-banner");
-    for (var i = 0; i < banners.length; i++) {
-      var r = banners[i].getBoundingClientRect();
-      if (r.top <= topo + 40) atual = J.WORLDS[i];
-    }
-    if (!atual) atual = n ? J.world(n.world) : J.WORLDS[0];
-    if (atual.n !== secaoAtual || !document.getElementById("trilha-nome").textContent) {
-      secaoAtual = atual.n;
-      document.getElementById("trilha-titulo").textContent = "Seção " + atual.n;
-      document.getElementById("trilha-nome").textContent = atual.nome;
-      document.body.dataset.secaoAtual = atual.id;
-    }
+    var base = h.getBoundingClientRect().bottom;
+    var foco = base + (window.innerHeight - base) * 0.4 - alvo.getBoundingClientRect().top;
+    var i = 0;
+    /* folga de 12px nos limites para o painel não alternar com pequenos movimentos */
+    while (i + 1 < itens.length && foco >= itens[i + 1].y + (i + 1 > atual ? 12 : -12)) i++;
+    if (i === atual && forcar !== true) return;
+    var mudou = i !== atual && atual >= 0;
+    atual = i;
+    var w = itens[i].w, feitas = w.fases.filter(function (id) { return J.isDone(id); }).length;
+    el("trilha-titulo").textContent = "Seção " + w.n;
+    el("trilha-nome").textContent = w.nome;
+    el("trilha-resumo").textContent = w.resumo;
+    el("trilha-arte").innerHTML = G.arteSecao(w.id, function (x, y, l) {
+      return CAVALO.replace(/cv-/g, "cvp-").replace('class="cavalo"', 'x="' + x + '" y="' + y + '" width="' + l + '" height="' + l * 1.26 + '"');
+    });
+    var prog = el("trilha-secao-prog");
+    prog.textContent = feitas + "/" + w.fases.length;
+    prog.setAttribute("aria-label", feitas + " de " + w.fases.length + " fases concluídas nesta seção");
+    document.body.dataset.secaoAtual = w.id;
+    if (mudou && !reduz()) Array.prototype.forEach.call(el("painel-secao").children, function (c) {
+      if (c.animate) c.animate([{ opacity: 0, transform: "translateY(5px)" }, { opacity: 1, transform: "none" }], { duration: 260, easing: "ease-out" });
+    });
+  }
+  /* Frases de transição aparecem e somem suavemente conforme entram e saem da tela */
+  var observador = null;
+  function observar() {
+    if (!window.IntersectionObserver) return;
+    if (observador) observador.disconnect();
+    observador = new IntersectionObserver(function (lista) {
+      lista.forEach(function (e) { e.target.classList.toggle("transicao--fora", !e.isIntersecting); });
+    }, { rootMargin: "-22% 0px -12% 0px" });
+    alvo.querySelectorAll(".transicao").forEach(function (t) { observador.observe(t); });
   }
   var ticking = false;
-  window.addEventListener("scroll", function () {
+  function aoRolar() {
     if (ticking) return; ticking = true;
     requestAnimationFrame(function () { ticking = false; cabecalho(); });
-  }, { passive: true });
+  }
+  window.addEventListener("scroll", aoRolar, { passive: true });
+  window.addEventListener("resize", aoRolar);
 
-  /* ---------- Janela da fase ---------- */
+  /* ---------- Janela da fase: confirmação para refazer (concluída) ou aviso de bloqueio ---------- */
   function fechar() { var a = alvo.querySelector(".fase-info"); if (a) a.remove(); }
 
   function abrir(id) {
     fechar();
-    var p = J.phase(id), n = porId[id], est = estado(id), t = tipo(p);
-    var feitas = J.have(id).length, total = p.needs.length;
-    var situacao;
-    if (est === "concluido") situacao = "Concluída" + (J.reviews(id) ? " · " + J.reviews(id) + " revisão(ões)" : "");
-    else if (est === "bloqueado") {
+    var p = J.phase(id), n = porId[id], refazer = J.isDone(id), conteudo;
+    if (refazer) {
+      conteudo = '<h3 id="fase-info-titulo">Refazer esta fase?</h3>' +
+        '<p class="fase-info__situacao" id="fase-info-texto">Você já concluiu a fase ' + id + ": " + esc(p.nome) + ". Refazer não dá XP nem GCoins de novo.</p>" +
+        '<div class="fase-info__botoes"><button type="button" class="fase-info__acao fase-info__acao--sec" data-cancelar>Cancelar</button>' +
+        '<a class="fase-info__acao" href="' + destino(p) + '">Refazer fase</a></div>';
+    } else {
       var falta = J.next() || J.missing(id)[0]; /* a trilha é linear: a primeira fase pendente é o que libera as demais */
-      situacao = "Bloqueada. Conclua antes a fase " + falta.id + ": " + falta.nome + ".";
-    } else situacao = (est === "proximo" ? "Próxima fase" : "Disponível") + (feitas ? " · " + feitas + " de " + total + " etapas feitas" : "");
-
-    var corpo = est === "bloqueado" ? "" :
-      "<dl><dt>Objetivo</dt><dd>" + esc(p.objetivo) + "</dd><dt>Atividade</dt><dd>" + esc(p.atividade) + "</dd><dt>Para concluir</dt><dd>" + esc(p.criterio) + "</dd></dl>";
-    /* A atividade da fase abre em paginas/fases/ (o campo href dos dados usa o nome da atividade: "explorar.html?fase=3.1") */
-    var acao = "";
-    if (est === "proximo" || est === "disponivel")
-      acao = '<a class="fase-info__acao" href="paginas/fases/' + esc(p.href) + '">' + (feitas ? "Continuar" : "Começar") + "</a>";
-    else if (est === "concluido")
-      acao = '<a class="fase-info__acao fase-info__acao--sec" href="paginas/fases/' + esc(p.href) + '">Revisar (não concede XP de novo)</a>';
+      conteudo = '<span class="fase-info__tipo">Fase ' + id + " · " + tipo(p).rotulo + " · " + p.xp + ' XP</span><h3 id="fase-info-titulo">' + esc(p.nome) + "</h3>" +
+        '<p class="fase-info__situacao" id="fase-info-texto">Bloqueada. Conclua antes a fase ' + falta.id + ": " + esc(falta.nome) + ".</p>";
+    }
 
     var el = document.createElement("div");
     el.className = "fase-info" + (n.w.id === "irregulares" ? " fase-info--irregular" : "");
     el.setAttribute("role", "dialog");
-    el.setAttribute("aria-label", "Fase " + id + ": " + p.nome);
+    el.setAttribute("aria-labelledby", "fase-info-titulo");
+    el.setAttribute("aria-describedby", "fase-info-texto");
+    el.dataset.fase = id;
     el.style.top = (n.y + 56) + "px";
-    el.innerHTML = '<span class="fase-info__tipo">Fase ' + id + " · " + t.rotulo + " · " + p.xp + " XP</span><h3>" + esc(p.nome) + "</h3>" +
-      '<p class="fase-info__situacao">' + situacao + "</p>" + corpo + acao;
+    el.innerHTML = conteudo;
     alvo.appendChild(el);
+    if (refazer) el.querySelector("[data-cancelar]").focus({ preventScroll: true });
     el.scrollIntoView({ block: "nearest", behavior: reduz() ? "auto" : "smooth" });
+  }
+
+  /* Fecha a janela e devolve o foco ao vértice que a abriu */
+  function cancelar() {
+    var a = alvo.querySelector(".fase-info");
+    if (!a) return;
+    var no = alvo.querySelector('.no[data-id="' + a.dataset.fase + '"]');
+    fechar();
+    no.focus({ preventScroll: true });
   }
 
   function reduz() { return window.matchMedia && window.matchMedia("(prefers-reduced-motion: reduce)").matches; }
 
   alvo.addEventListener("click", function (e) {
     var no = e.target.closest(".no");
-    if (no) { abrir(no.dataset.id); return; }
+    if (no) {
+      if (no.tagName === "A") fechar(); /* o próprio link leva à fase */
+      else abrir(no.dataset.id);
+      return;
+    }
+    if (e.target.closest("[data-cancelar]")) { cancelar(); return; }
     if (!e.target.closest(".fase-info")) fechar();
   });
-  document.addEventListener("keydown", function (e) { if (e.key === "Escape") fechar(); });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape") cancelar(); });
   document.addEventListener("graphos:jornada", function () { fechar(); desenhar(); });
 
   desenhar();

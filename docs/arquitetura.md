@@ -81,3 +81,9 @@ Carregada em toda página que carrega o motor da jornada (`dados/economia.js` e 
 ## Estado das migrações
 Concluído: núcleo matemático, motor e dados da jornada, trilha visual (54 fases), **as 54 fases jogáveis** (ver `atividades.md`), Missões (conquistas), Meu Espaço (progresso, exportar/importar) e ferramentas livres ligadas ao Laboratório.
 Pendente: bancada de 6 etapas (Estrutura, Regras, Grafo, Geometria, Análise, Solução), Pesquisa e Sobre. O código de interface original dessas partes está em `referencia/site-antigo/` e é a fonte da migração.
+
+## Mapa: identificação das seções
+
+- Há um único painel fixo (`#painel-secao` em `index.html`), atualizado por `js/paginas/home.js` conforme a seção em foco na rolagem. Nome e descrição vêm de `dados/jornada.js`.
+- As ilustrações ficam em `js/ui/arte-secao.js` (uma por `id` de seção; uma seção nova precisa da sua).
+- Entre seções há só uma frase (`.transicao`), montada como "Agora você vai" + `objetivo`; o objetivo deve começar com um verbo no infinitivo.

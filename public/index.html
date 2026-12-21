@@ -17,11 +17,12 @@
 <body data-raiz="" data-aba="home">
   <main class="conteudo conteudo--trilha">
     <header class="trilha-cabecalho">
-      <div>
-        <p class="trilha-titulo" id="trilha-titulo">Seção 1</p>
-        <h1 class="trilha-nome" id="trilha-nome"></h1>
+      <div class="painel-secao" id="painel-secao">
+        <p class="painel-secao__linha"><span id="trilha-titulo"></span><span class="painel-secao__total" id="trilha-progresso"></span></p>
+        <h1 class="painel-secao__nome" id="trilha-nome"></h1>
+        <p class="painel-secao__resumo" id="trilha-resumo"></p>
+        <div class="painel-secao__arte"><span id="trilha-arte"></span><span class="painel-secao__prog" id="trilha-secao-prog"></span></div>
       </div>
-      <p class="trilha-progresso" id="trilha-progresso" aria-live="polite"></p>
     </header>
     <p class="trilha-aviso" id="trilha-aviso" hidden>Armazenamento indisponível neste navegador: o progresso não será salvo.</p>
     <div class="trilha" id="trilha"></div>
@@ -39,6 +40,7 @@
   <script defer src="js/nucleo/economia.js"></script>
   <script defer src="js/dados/trilha.js"></script>
   <script defer src="js/ui/casa.js"></script>
+  <script defer src="js/ui/arte-secao.js"></script>
   <script defer src="js/paginas/home.js"></script>
 </body>
 </html>

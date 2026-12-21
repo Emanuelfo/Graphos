@@ -5,16 +5,42 @@
 
 .trilha-cabecalho {
   position: sticky; top: var(--barra-altura, 0px); z-index: 10;
-  display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
-  padding: 18px 0 12px;
-  background: var(--fundo);
-  border-bottom: 1px solid var(--linha);
-  transition: border-color 0.3s ease;
+  padding: 8px 0 14px; background: var(--fundo);
 }
-body[data-secao-atual="irregulares"] .trilha-cabecalho { border-bottom-color: var(--irregular); }
-.trilha-titulo { font-size: 0.75rem; font-weight: 500; letter-spacing: 0.02em; text-transform: uppercase; }
-.trilha-nome { font-size: 1.15rem; margin-top: 2px; line-height: 1.25; }
-.trilha-progresso { color: var(--texto-suave); font-size: 0.85rem; text-align: right; }
+/* Painel único de seção: uma "casa" larga, com aro claro, lateral dura e faixas de luz chapadas */
+.painel-secao {
+  --painel-topo: color-mix(in srgb, var(--rosa) 88%, #3d0530);
+  --painel-luz: var(--rosa-claro);
+  --painel-lado: color-mix(in srgb, var(--rosa) 56%, #3d0530);
+  position: relative; isolation: isolate; overflow: hidden;
+  display: grid; grid-template-columns: minmax(0, 1fr) 84px; grid-template-rows: auto 1fr auto; column-gap: 8px;
+  max-width: 640px; height: 132px; margin: 0 auto; padding: 8px 14px 9px; color: #fff;
+  background: var(--painel-topo); border: 3px solid var(--painel-luz); border-radius: var(--raio-m);
+  box-shadow: 0 6px 0 var(--painel-lado);
+  transition: background-color .3s ease, border-color .3s ease, box-shadow .3s ease;
+}
+body[data-secao-atual="irregulares"] .painel-secao { --painel-topo: #6c4fd0; --painel-luz: var(--irregular); --painel-lado: #43309a; }
+.painel-secao::after {
+  content: ""; position: absolute; inset: 0; z-index: -1; background: rgba(255, 255, 255, .09);
+  clip-path: polygon(48% 100%, 62% 0, 70% 0, 56% 100%, 62% 100%, 76% 0, 79% 0, 65% 100%);
+}
+.painel-secao__linha { display: flex; justify-content: space-between; gap: 8px; font-size: .75rem; font-weight: 600; }
+.painel-secao__total { font-weight: 500; font-size: .7rem; }
+.painel-secao__nome { align-self: center; font-size: 1.05rem; line-height: 1.2; text-wrap: balance; }
+.painel-secao__resumo { grid-column: 1 / -1; font-size: .78rem; line-height: 1.3; min-height: 2.6em; }
+.painel-secao__arte { grid-column: 2; grid-row: 1 / 3; position: relative; min-height: 0; }
+.painel-secao__arte svg { display: block; width: 84px; height: 64px; }
+.painel-secao__prog {
+  position: absolute; right: -4px; bottom: 0; padding: 0 8px; font-size: .72rem; font-weight: 600;
+  background: var(--texto); color: var(--painel-lado); border-radius: var(--raio-pilula);
+}
+@media (max-width: 350px) {
+  .painel-secao { grid-template-columns: minmax(0, 1fr) 62px; height: 140px; padding-inline: 10px; }
+  .painel-secao__total { display: none; }
+  .painel-secao__nome { font-size: .98rem; }
+  .painel-secao__arte svg { width: 62px; height: 48px; }
+}
+@media (max-height: 500px) { .painel-secao { height: 82px; } .painel-secao__resumo { display: none; } .painel-secao__arte svg { height: 46px; } }
 .trilha-aviso {
   margin: 12px 0 0; padding: 10px 14px;
   background: var(--superficie); border: 1px solid var(--rosa); border-radius: var(--raio-p);
@@ -36,47 +62,28 @@ body[data-secao-atual="irregulares"] .trilha-cabecalho { border-bottom-color: va
 .trilha__linhas line.aresta--feita { stroke: var(--rosa); stroke-width: 3; }
 .trilha__linhas line.aresta--irregular:not(.aresta--feita) { stroke: #4a4f7a; stroke-dasharray: 2 12; }
 
-/* ---------- Faixas de seção ---------- */
-.secao-banner {
-  position: absolute; left: 0; right: 0; z-index: 2;
-  display: grid; gap: 2px;
-  height: 92px; margin-top: 8px; padding: 12px 16px;
-  background: var(--superficie);
-  border: 1px solid var(--linha); border-left: 5px solid var(--rosa);
-  border-radius: var(--raio-m);
+/* ---------- Transição entre seções: só uma frase no caminho ---------- */
+.transicao {
+  position: absolute; left: 0; right: 0; z-index: 2; height: 72px; pointer-events: none;
+  display: flex; align-items: center; gap: 10px;
+  transition: opacity .4s ease, translate .4s ease;
 }
-.secao-banner__n { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.04em; color: var(--rosa-claro); font-weight: 500; }
-.secao-banner h2 { font-size: 1.02rem; line-height: 1.25; padding-right: 48px; }
-.secao-banner p { color: var(--texto-suave); font-size: 0.82rem; line-height: 1.35; padding-right: 48px; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
-.secao-banner__prog {
-  position: absolute; top: 12px; right: 14px;
-  padding: 2px 10px; font-size: 0.8rem; font-weight: 600;
-  background: var(--fundo); border-radius: var(--raio-pilula);
+.transicao--fora { opacity: 0; translate: 0 8px; }
+.transicao::before, .transicao::after { content: ""; flex: 1; height: 2px; background: var(--linha); border-radius: 2px; }
+.transicao p {
+  max-width: min(36ch, 84%); padding: 4px 6px; background: var(--fundo);
+  color: var(--texto-suave); font-size: .84rem; font-weight: 500; line-height: 1.3; text-align: center; text-wrap: balance;
 }
+.transicao--irregulares p { color: var(--irregular); }
+@media (max-width: 719px) { .transicao::before, .transicao::after { visibility: hidden; } }
 
 /* ---------- Seção 7: derivações irregulares ---------- */
 .regiao-irregular {
   position: absolute; left: -24px; right: -24px; z-index: 0;
-  background:
-    radial-gradient(circle at 1px 1px, rgba(167, 139, 250, 0.22) 1px, transparent 0) 0 0 / 22px 22px,
-    linear-gradient(180deg, var(--irregular-fundo), rgba(167, 139, 250, 0.05));
-  border-top: 1px solid rgba(167, 139, 250, 0.35);
-  -webkit-mask-image: linear-gradient(180deg, #000 85%, transparent);
-  mask-image: linear-gradient(180deg, #000 85%, transparent);
+  background: radial-gradient(circle at 1px 1px, rgba(167, 139, 250, 0.22) 1px, transparent 0) 0 0 / 22px 22px;
+  -webkit-mask-image: linear-gradient(180deg, transparent, #000 12%, #000 85%, transparent);
+  mask-image: linear-gradient(180deg, transparent, #000 12%, #000 85%, transparent);
 }
-.portal {
-  position: absolute; left: 0; right: 0; z-index: 2;
-  display: grid; justify-items: center; gap: 6px;
-  height: 130px; margin-top: 10px; padding: 16px 20px; text-align: center;
-  background: linear-gradient(135deg, rgba(167, 139, 250, 0.22), rgba(225, 44, 169, 0.2));
-  border: 1px solid var(--irregular); border-radius: var(--raio-m);
-}
-.portal__selo { font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--irregular); font-weight: 600; }
-.portal h2 { font-size: 1.3rem; }
-.portal p { color: var(--texto-suave); font-size: 0.88rem; max-width: 40ch; }
-.secao-banner--irregulares { border-left-color: var(--irregular); }
-.secao-banner--irregulares .secao-banner__n { color: var(--irregular); }
-
 .fantasma {
   position: absolute; z-index: 1;
   width: 38px; height: 38px; transform: translate(-50%, -50%);
@@ -90,6 +97,7 @@ body[data-secao-atual="irregulares"] .trilha-cabecalho { border-bottom-color: va
 .fantasma::after { transform: translate(-50%, -50%) rotate(-45deg); }
 
 /* ---------- Vértices: casas 3D (ver css/casa.css) ---------- */
+.no { scroll-margin-top: 230px; } /* foco por teclado não fica sob o painel */
 .no__chamada {
   position: absolute; top: calc(100% + 12px); left: 50%; transform: translateX(-50%);
   padding: 2px 10px; background: var(--texto); color: #8b1766;
@@ -104,18 +112,19 @@ body[data-secao-atual="irregulares"] .trilha-cabecalho { border-bottom-color: va
   display: grid; gap: 6px; padding: 16px;
   background: var(--superficie); border: 1px solid var(--rosa); border-radius: var(--raio-m);
   box-shadow: 0 12px 32px rgba(0, 0, 0, 0.5);
+  scroll-margin-bottom: 96px; /* não fica escondida atrás da navegação inferior */
+  animation: fase-info-entra .16s ease;
 }
+@keyframes fase-info-entra { from { opacity: 0; translate: 0 -6px; } }
 .fase-info--irregular { border-color: var(--irregular); }
 .fase-info__tipo { font-size: 0.8rem; color: var(--rosa-claro); font-weight: 500; }
 .fase-info--irregular .fase-info__tipo { color: var(--irregular); }
 .fase-info__situacao { color: var(--texto); font-size: 0.9rem; }
-.fase-info dl { margin: 4px 0 0; display: grid; gap: 2px; font-size: 0.88rem; }
-.fase-info dt { color: var(--texto-suave); font-size: 0.75rem; text-transform: uppercase; letter-spacing: 0.03em; margin-top: 6px; }
-.fase-info dd { margin: 0; }
 .fase-info__acao {
   display: block; margin-top: 8px; padding: 10px 16px; background: var(--rosa); color: #fff; text-align: center;
   border: 0; border-radius: var(--raio-pilula); font-weight: 600;
 }
+.fase-info__botoes { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
 .fase-info__acao--sec { background: transparent; border: 1px solid var(--rosa); color: var(--rosa-claro); }
 .fase-info__acao:disabled { background: var(--superficie-2); color: var(--texto-suave); cursor: not-allowed; }
 .fase-info__acao--dev { background: transparent; border: 1px dashed var(--texto-suave); color: var(--texto-suave); }
@@ -123,6 +132,8 @@ body[data-secao-atual="irregulares"] .trilha-cabecalho { border-bottom-color: va
 
 @media (min-width: 720px) {
   .trilha { --no: 68px; max-width: 640px; }
-  .secao-banner h2 { font-size: 1.15rem; }
-  .trilha-nome { font-size: 1.4rem; }
+  .painel-secao { grid-template-columns: minmax(0, 1fr) 112px; height: 136px; padding-inline: 20px; }
+  .painel-secao__nome { font-size: 1.35rem; }
+  .painel-secao__resumo { font-size: .88rem; }
+  .painel-secao__arte svg { width: 112px; height: 76px; }
 }
