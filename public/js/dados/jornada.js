@@ -265,7 +265,7 @@
       conceito: "Cada peça define uma regra de movimento. A regra decide quais arestas existem e, portanto, o grau de cada casa, as distâncias e quantas componentes conexas o grafo tem. O bispo, por exemplo, nunca muda a cor da casa: o grafo dele fica dividido em duas partes.",
       atividade: "Escolha uma peça, toque numa casa de canto e conte os movimentos dela. Troque de peça e toque na mesma casa. Depois confira um caminho entre duas casas.",
       criterio: "Observar o grau da mesma casa em duas peças e conferir um caminho (ou a ausência dele).",
-      lab: {"href":"pecas.html?livre=1","label":"Comparar peças no Laboratório"},
+      lab: {"href":"../sandbox-cavalos.html","label":"Comparar peças no Laboratório"},
     }),
     P({
       id: "4.7", world: "caminhos", page: "redes", nome: "Na prática: redes de transporte", xp: 70, requires: ["4.6"],
@@ -569,7 +569,7 @@
       conceito: "Princípio multiplicativo e correção de contagens por casos; enumeração como verificação.",
       atividade: "Monte a contagem passo a passo e confira com a enumeração das 960 disposições.",
       criterio: "Conferir que a contagem coincide com a enumeração.",
-      lab: {"href":"combinatoria.html?livre=1","label":"Explorar as 960 disposições (modo livre)"},
+      lab: {"href":"../xadrez960.html","label":"Explorar as 960 disposições (modo livre)"},
     }),
     P({
       id: "8.4", world: "avancados", page: "licao", nome: "Buscando soluções", xp: 120, requires: ["8.3"],

@@ -69,12 +69,8 @@ test("Meu Espaço: arquivo inválido é recusado com mensagem e não grava nada"
   assert.equal(w.localStorage.getItem(KEY), null);
 });
 
-test("Laboratório: os módulos com ferramentas herdadas apontam para páginas que existem, em modo livre", { skip }, async () => {
-  const { existsSync } = await import("node:fs");
-  const w = await abrir("explorador-grafos");
-  const links = [...w.document.querySelectorAll(".chip")].map((a) => a.getAttribute("href")).filter((h) => h.includes("livre=1"));
-  assert.ok(links.length >= 1);
-  links.forEach((h) => assert.ok(existsSync("paginas/" + h.split("?")[0]), `${h} não existe`));
-  const x = await abrir("laboratorio-xadrez");
-  assert.equal([...x.document.querySelectorAll(".chip")].filter((a) => a.getAttribute("href").includes("livre=1")).length, 3);
+test("Laboratório: a página principal só leva às ferramentas novas", { skip }, async () => {
+  const w = await abrir("laboratorio");
+  const links = [...w.document.querySelectorAll("#modulos a")].map((a) => a.getAttribute("href"));
+  assert.deepEqual(links, ["explorador-grafos.html", "sandbox-cavalos.html", "explorador-grafos.html?algo=1", "explorador-grafos.html?rede=0", "xadrez960.html", "sandbox-cavalos.html?hip=1"]);
 });

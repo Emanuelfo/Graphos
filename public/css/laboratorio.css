@@ -138,3 +138,27 @@ body.lab-tela { height: 100dvh; min-height: 0; overflow: hidden; padding: 0; }
 .ex-quadro circle.casa.escura { fill: #28344a; }
 .ex-quadro circle.casa.alvo { stroke: var(--rosa-claro); stroke-width: 1.5; }
 .ex-quadro circle.casa.sel { fill: var(--rosa); }
+.lab-cat { display: grid; gap: 10px; grid-template-rows: auto 1fr; }
+.lab-cat h2 { font-size: 1.05rem; }
+.lab-cat .lab-destaque { align-content: start; }
+.ex-grupo.quatro { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.ex-grupo select { width: 100%; min-width: 0; }
+.ex-grupo [data-alg] { font-size: .82rem; }
+.ex .ex-grupo label { gap: 4px; padding: 0 2px; font-size: .8rem; flex-direction: column; align-items: stretch; }
+.ex-quadro .vis circle { fill: #ffc531; }
+.ex-quadro .vis text { fill: #161d28; }
+.ex-quadro .arv line:not(.toque) { stroke: #ffc531; stroke-width: 1.6; }
+@media (orientation: portrait) and (max-height: 700px) { .ex .ex-grupo label { flex-direction: row; align-items: center; } .ex-grupo select { height: 28px; } }
+.ex-rede { flex: 1; min-width: 0; height: var(--alt); font: inherit; color: var(--texto); background: var(--superficie); border: 1px solid var(--linha); border-radius: 10px; }
+.ex-quadro text.nome { font-size: 2.8px; }
+.ex-hip { position: absolute; z-index: 2; display: flex; gap: 6px; }
+.ex-hip { position: static; grid-area: hip; }
+.ex:has(.ex-hip) { grid-template-areas: "topo" "hip" "quadro" "barra" "pe"; grid-template-rows: auto auto minmax(0, 1fr) auto auto; }
+.ex-hip > * { flex: 1; min-width: 0; font: inherit; }
+.ex-hip select, .ex-hip input { color: var(--texto); background: var(--superficie); border: 1px solid var(--linha); border-radius: 10px; padding: 0 8px; }
+@media (min-width: 900px), (orientation: landscape) and (max-height: 520px) { .ex:has(.ex-hip) { grid-template-areas: "topo topo" "quadro hip" "quadro barra" "quadro pe"; grid-template-rows: auto auto auto minmax(0, 1fr); } }
+.n960 { grid-area: quadro; display: grid; grid-template-columns: repeat(8, minmax(0, 1fr)); gap: 3px; align-self: center; }
+.n960 button { aspect-ratio: 3 / 5; padding: 0; border: 0; border-radius: 8px; background: #3b4b68; font-size: clamp(1.4rem, 7vw, 5rem); }
+.n960 button:nth-child(even) { background: #28344a; }
+.n960 button[aria-pressed="true"] { background: var(--rosa); }
+.ex-barra input[type="number"] { width: 100%; height: var(--alt); font: inherit; color: var(--texto); background: var(--superficie-2); border: 1px solid var(--linha); border-radius: 10px; padding: 0 8px; }
