@@ -22,7 +22,7 @@ A estrutura de páginas já existe. Para publicar grafos, desafios, experimentos
 3. Ranking e Comunidade dependem do mesmo requisito: identidade de usuário e dados compartilhados. Até lá, ficam como espaços reservados.
 
 ## Barra superior (Ofensiva | GCoins | Mais)
-Presente em todas as páginas (`css/barra-superior.css`, `js/ui/barra-superior.js`, carregada logo após `componentes.js`). A interface só desenha; os dados vêm do núcleo:
+Presente em todas as páginas, exceto o player das aulas (`css/barra-superior.css`, `js/ui/barra-superior.js`, carregada logo após `componentes.js`). A interface só desenha; os dados vêm do núcleo:
 - `js/nucleo/atividade.js` (`Graphos.atividade`): dias de estudo e ofensiva. O motor da jornada chama `registrar()` a cada evidência real (nunca no modo livre); também contam os dias de fases concluídas, exceto as migradas (`legacy`). Chave `graphos.atividade`.
 - `js/nucleo/carteira.js` (`Graphos.carteira`): GCoins. O saldo é sempre a soma do extrato; `creditar` / `debitar` recusam valores inválidos e saldo negativo, e `chave` evita crédito duplicado. Chave `graphos.carteira`.
 - Eventos `graphos:atividade` e `graphos:carteira` mantêm a barra sincronizada; `storage` cobre outras abas.
@@ -87,3 +87,12 @@ Pendente: bancada de 6 etapas (Estrutura, Regras, Grafo, Geometria, Análise, So
 - Há um único painel fixo (`#painel-secao` em `index.html`), atualizado por `js/paginas/home.js` conforme a seção em foco na rolagem. Nome e descrição vêm de `dados/jornada.js`.
 - As ilustrações ficam em `js/ui/arte-secao.js` (uma por `id` de seção; uma seção nova precisa da sua).
 - Entre seções há só uma frase (`.transicao`), montada como "Agora você vai" + `objetivo`; o objetivo deve começar com um verbo no infinitivo.
+
+## Player das aulas (fases `licao`)
+`paginas/fases/licao.html` é um ambiente de tela cheia (`css/fase-player.css`), sem navegação lateral, menu inferior ou barra superior. Vale para as 36 fases com `page: "licao"`; as outras 18 continuam nas bancadas próprias.
+- Etapas em `js/dados/licoes.js`. `explica` (`titulo`, `blocos`, e opcionalmente `cfg`, `vertices`, `arestas`) ensina; os demais tipos são questões; `texto` é reflexão sem nota. Fase sem `explica` inicial ganha uma a partir de `contexto` e `conceito`.
+- Cada questão tem uma verificação. Erro não revela a resposta. Dica em `jogar` faz a questão não contar como acerto. Exploração livre e `certa: "qualquer"` não valem nota.
+- Progresso = etapas percorridas / total. Aproveitamento = acertos / questões.
+- A evidência `lic:<fase>` só é enviada com aproveitamento >= 70%. XP e GCoins seguem em `jornada.js` e `economia.js` (só na primeira aprovação).
+- Tentativas reprovadas não são gravadas e não contam para a ofensiva.
+- Novo formato: função `R.<tipo>(c)` em `js/ui/atividades/licao.js` que desenha em `#area` e chama `pergunta(verificar)`.

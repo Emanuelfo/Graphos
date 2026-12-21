@@ -13,56 +13,55 @@ const D = (c, x) => (typeof x === "function" ? x(c) : x);
 function montar(p, fase) {
   const sel = (s) => p.q(s);
   const celula = (id) => clicar(p, id);
-  const muda = (s, v) => p.fill(s, v);
-  if (fase === "6.8") {
-    muda("#lc", "4"); muda("#lr", "3");
+    if (fase === "6.8") {
+    p.click('[data-dim="cols"][data-d="1"]');
     p.click('[data-tool="W"]'); ["A1", "A4"].forEach(celula);
     p.click('[data-tool="B"]'); ["C1", "C4"].forEach(celula);
-    p.click("#lic-calc");
+    p.click("#lic-next");
   } else if (fase === "7.2") {
     p.click('[data-tool="aresta"]');
     for (const k of ["A1|B3", "A1|C2"]) sel(`[data-edge="${k}"]`).dispatchEvent(new p.w.MouseEvent("click", { bubbles: true }));
-    p.click("#lic-calc");
+    p.click("#lic-next");
   } else if (fase === "7.8") {
-    p.q('input[name="pv"][value="ok"]').click();
-    p.click('[data-tool="casa"]'); celula("B2"); p.click("#lic-calc");
+    p.click('[data-pv="ok"]');
+    p.click('[data-tool="casa"]'); celula("B2"); p.click("#lic-next");
   } else if (fase === "8.7") {
-    p.click("#lic-calc");
+    p.click("#lic-next");
   } else throw new Error("montar sem robô em " + fase);
 }
 
-export function etapa(p, fase) {
+export function etapa(p, fase, errar = false) {
   const T = p.w.Graphos.licaoTest, N = p.w.Graphos.guarini, e = T.E[T.i], c = T.mk(e), t = e.t;
+  const ir = () => p.click("#lic-next");
+  const op = (k) => p.click(`.lic-opts [data-k="${k}"]`);
+  if (t === "explica") return;
+  if (t === "texto") return ir();
   if (t === "escolha") {
-    const certa = D(c, e.certa), n = D(c, e.opcoes).length, bt = () => [...p.d.querySelectorAll(".lic-opts .choice")];
-    if (certa === "qualquer") return bt()[0].click();
-    if (n > 1) { bt()[certa !== 0 ? 0 : 1].click(); assert.match(p.fb(), /Ainda não/, "resposta errada deve ser recusada"); }
-    bt()[certa].click();
+    const certa = D(c, e.certa);
+    if (certa === "qualquer") return op(0);
+    op(errar ? (certa === 0 ? 1 : 0) : certa); ir();
   } else if (t === "numero") {
     const v = D(c, e.valor);
-    p.fill("#lic-in", v + 1); p.click("#lic-ver"); assert.match(p.fb(), /Ainda não/);
-    p.fill("#lic-in", v); p.click("#lic-ver");
+    const bt = [...p.d.querySelectorAll(".lic-opts .choice")].find((b) => (Number(b.textContent) === v) !== errar);
+    p.click(bt); ir();
   } else if (t === "marcar") {
-    const alvo = D(c, e.alvo);
-    for (const v of alvo) { clicar(p, v); if (e.qualquer) break; }
-    if (!e.qualquer) p.click("#lic-ver");
+    for (const v of D(c, e.alvo)) { clicar(p, v); if (e.qualquer || errar) break; }
+    ir();
   } else if (t === "ligar") {
     for (const k of D(c, e.alvo).map((x) => x.slice().sort().join("|"))) { const [a, b] = k.split("|"); clicar(p, a); clicar(p, b); }
-    p.click("#lic-ver");
-  } else if (t === "texto") {
-    p.fill("#lic-t", "x".repeat((e.min || 40) + 2)); p.click("#lic-send");
+    ir();
   } else if (t === "julgar") {
     e.itens(c).forEach((it, k) => {
-      const r = N.play(c.cfg, it.moves, c.g), v = r.bad ? { k: 1, err: r.bad.i + 1 } : { k: r.solved ? 0 : 2 };
-      p.fill(`[data-ans="${k}"]`, String(v.k));
-      if (v.k === 1) p.fill(`[data-err="${k}"]`, String(v.err));
+      const r = N.play(c.cfg, it.moves, c.g), v = r.bad ? 1 : r.solved ? 0 : 2;
+      p.click(`[data-view="${k}"]`); p.click(`[data-ans="${v}"]`);
+      if (v === 1) p.click(`[data-err="${r.bad.i + 1}"]`);
     });
-    p.click("#lic-ver");
+    ir();
   } else if (t === "jogar") {
     const st0 = { W: [...c.cfg.W], B: [...c.cfg.B] };
     if (e.livre) {
       let st = st0, col = "W"; const mv = [];
-      for (let k = 0; k < 8; k++) { const l = N.legalMoves(c.g, st, c.cfg); const m = l.filter((x) => x.c === col)[0] || l[0]; mv.push(m); st = N.apply(st, m); col = col === "W" ? "B" : "W"; }
+      for (let k = 0; k < 8 && (k < e.livre.movimentos || new Set(mv.map((m) => m.c)).size < 2); k++) { const l = N.legalMoves(c.g, st, c.cfg); const m = l.filter((x) => x.c === col)[0] || l[0]; mv.push(m); st = N.apply(st, m); col = col === "W" ? "B" : "W"; }
       jogar(p, mv);
     } else if (e.diferente || e.difereDe !== undefined) {
       const ref = c.sol.moves[0]; let alt = null;
@@ -74,6 +73,7 @@ export function etapa(p, fase) {
       assert.ok(alt, "deveria existir um caminho diferente");
       jogar(p, alt);
     } else jogar(p, c.sol.moves);
+    if (!e.livre) ir();
   } else if (t === "montar") montar(p, fase);
   else throw new Error("tipo sem robô: " + t);
 }
@@ -86,8 +86,9 @@ export function jogarLicao(p, id) {
   for (let k = 0; k < T.E.length; k++) {
     assert.equal(T.i, k);
     etapa(p, id);
-    assert.ok(T.ok[T.i], `etapa ${k + 1} (${T.E[T.i].t}) não concluiu: ${p.fb().slice(0, 160)}`);
-    if (k < T.E.length - 1) p.click("#lic-next");
+    assert.notEqual(T.score[k], false, `etapa ${k + 1} (${T.E[k].t}) deveria contar como acerto`);
+    p.click("#lic-next");
+    assert.ok(T.ok[k], `etapa ${k + 1} (${T.E[k].t}) não foi concluída: ${p.fb().slice(0, 160)}`);
   }
 }
 

@@ -44,7 +44,7 @@
                apenas para NÃO descartar o progresso de quem já concluiu fases antes da expansão da trilha (50+
                fases em 8 seções); nunca desbloqueiam nada e só valem para progresso migrado (campo mig).
      lab/pesquisa: conexões contextuais com as outras áreas. */
-  const P = (o) => ({ ...o, href: `${o.page}.html?fase=${o.id}` });
+  const P = (o) => ({ ...o, ...(o.page === "licao" ? { criterio: "Alcançar pelo menos 70% de acertos nas questões." } : {}), href: `${o.page}.html?fase=${o.id}` });
   const PHASES = [
     P({
       id: "1.1", world: "fundamentos", page: "licao", nome: "Conhecendo os grafos", xp: 20, requires: [],

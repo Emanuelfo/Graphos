@@ -12,7 +12,7 @@ const ontem = (n) => hoje() - n * 86400000;
 const chaves = (n) => { const out = []; for (let i = n - 1; i >= 0; i--) { const d = new Date(ontem(i)); out.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`); } return out; };
 
 test("barra: está em todas as páginas, com exatamente três botões (Ofensiva, GCoins, Mais) e sem erros", { skip }, async () => {
-  for (const pg of PAGINAS) {
+  for (const pg of PAGINAS.filter((x) => !x.endsWith("fases/licao.html"))) { // o player das aulas não tem barra
     const p = await abrir(pg);
     try {
       assert.equal(p.contar(".barra"), 1, pg);
@@ -118,7 +118,7 @@ test("painel da ofensiva: mensagem coerente com o estado (estudou hoje, em risco
 });
 
 test("menu Mais: contém apenas Configurações, Ajuda e Sair da conta, com links que existem", { skip }, async () => {
-  for (const [pg, raiz] of [["index.html", ""], ["paginas/perfil.html", "paginas/"], ["paginas/fases/licao.html", "paginas/fases/"]]) {
+  for (const [pg, raiz] of [["index.html", ""], ["paginas/perfil.html", "paginas/"], ["paginas/fases/explorar.html", "paginas/fases/"]]) {
     const p = await abrir(pg);
     p.click("#barra-mais");
     const itens = [...p.d.querySelectorAll("#painel-mais .menu__item")].map((e) => e.textContent.replace(/Em breve/, "").trim());

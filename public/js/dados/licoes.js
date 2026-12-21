@@ -27,7 +27,12 @@
   G.licoes = {
     /* ---------- Seção 1: fundamentos dos grafos ---------- */
     "1.1": { etapas: [
-      { t: "escolha", cfg: amigos, texto: "A figura mostra cinco pessoas (os pontos) e uma linha entre cada par de amigos. Um <b>grafo</b> é formado por…", opcoes: ["pontos e ligações entre eles", "apenas números", "apenas linhas, sem pontos", "somente tabelas de dados"], certa: 0, expl: "Os pontos são os <b>vértices</b> e as ligações são as <b>arestas</b>." },
+      { t: "explica", titulo: "O que é um grafo?", cfg: amigos, blocos: ["Um <b>grafo</b> representa elementos e as conexões entre eles.", "Pense num grupo de amigos: cada pessoa é um ponto, e cada amizade é uma linha."] },
+      { t: "escolha", cfg: amigos, texto: "A figura mostra cinco pessoas (os pontos) e linhas ligando quem é amigo. Um <b>grafo</b> é formado por…", opcoes: ["pontos e ligações entre eles", "apenas números", "apenas linhas, sem pontos", "somente tabelas de dados"], certa: 0, expl: "Há elementos e ligações entre eles." },
+      { t: "explica", titulo: "O que são vértices?", cfg: amigos, vertices: ["a", "b", "c", "d", "e"], blocos: ["Cada ponto de um grafo é um <b>vértice</b>. Aqui, cada vértice é uma pessoa."] },
+      { t: "marcar", cfg: amigos, texto: "Toque em <b>todos os vértices</b> desta representação.", alvo: (c) => c.g.V, expl: "Os cinco pontos são os vértices." },
+      { t: "explica", titulo: "O que são arestas?", cfg: amigos, arestas: amigos.graph.edges, blocos: ["Cada linha que conecta dois vértices é uma <b>aresta</b>. Aqui, cada aresta é uma amizade."] },
+      { t: "escolha", cfg: amigos, texto: "Qual destas é uma <b>aresta</b> desta figura?", opcoes: ["A linha entre Ana e Bia", "O ponto de Caio", "O nome de Duda", "O espaço entre Ana e Edu"], certa: 0, expl: "Aresta é a ligação entre dois vértices." },
       { t: "escolha", texto: "Qual destas situações é bem representada por pontos e ligações?", opcoes: ["Quem é amigo de quem numa turma", "A cor de uma camiseta", "O peso de uma mochila", "A temperatura às 15h"], certa: 0, expl: "Há elementos (pessoas) e relações entre eles (amizade): é a estrutura de um grafo." },
     ] },
     "1.2": { etapas: [

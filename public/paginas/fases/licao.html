@@ -10,55 +10,28 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
   <link rel="stylesheet" href="../../css/base.css">
-  <link rel="stylesheet" href="../../css/componentes.css">
-  <link rel="stylesheet" href="../../css/barra-superior.css">
-  <link rel="stylesheet" href="../../css/legado/style.css">
-  <link rel="stylesheet" href="../../css/legado/trilha.css">
-  <link rel="stylesheet" href="../../css/legado/jornada.css">
-  <link rel="stylesheet" href="../../css/legado/responsive.css">
-  <link rel="stylesheet" href="../../css/legado/graphos-ui.css">
-  <link rel="stylesheet" href="../../css/legado/licao.css">
-  <link rel="stylesheet" href="../../css/legado-identidade.css">
+  <link rel="stylesheet" href="../../css/fase-player.css">
 </head>
-<body class="trail" data-page="licao" data-raiz="../../" data-aba="home">
-  <main class="wrap" id="conteudo">
-      <header class="shead">
-        <div>
-          <h1>Atividade</h1>
-          <p>Resolva cada etapa para concluir a fase.</p>
-        </div>
-      </header>
-      <div class="work">
-        <div class="viz one">
-          <section class="ctask" id="ctask" aria-label="Enunciado da etapa"></section>
-          <section class="card">
-            <div class="ph">
-              <h2>Figura</h2>
-              <span class="mut" id="lic-cap-top"></span>
-            </div>
-            <div class="cv">
-              <svg id="bsvg" class="v lic-svg" role="group" aria-label="Figura da atividade"></svg>
-            </div>
-            <div class="lic-area" id="area"></div>
-            <p class="fb info" id="fb" role="status" aria-live="polite"></p>
-            <div class="lic-foot">
-              <ol class="lic-prog" id="lic-prog" aria-label="Progresso da atividade"></ol>
-              <a class="btn sm" href="../../index.html">Sair</a>
-              <button type="button" class="btn p" id="lic-next" disabled>Continuar</button>
-            </div>
-          </section>
-        </div>
-      </div>
-      <nav class="pager" id="pager" aria-label="Navegar entre módulos"></nav>
-    </main>
-  <script defer src="../../js/icones.js"></script>
-  <script defer src="../../js/dados/modulos.js"></script>
-  <script defer src="../../js/componentes.js"></script>
+<body data-page="licao" data-raiz="../../">
+  <main class="pl" id="conteudo">
+    <header class="pl-top">
+      <a class="pl-x" href="../../index.html" aria-label="Sair da fase e voltar ao mapa">✕</a>
+      <div class="pl-bar" id="lic-prog" role="progressbar" aria-label="Progresso da fase" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0"><i></i></div>
+      <span class="pl-count" id="lic-count"></span>
+    </header>
+    <div class="pl-body">
+      <section id="ctask" aria-label="Enunciado"></section>
+      <div class="pl-fig" id="fig"><svg id="bsvg" class="lic-svg" role="group" aria-label="Figura da atividade"></svg></div>
+      <div class="pl-area" id="area"></div>
+    </div>
+    <footer class="pl-foot">
+      <p class="fb" id="fb" role="status" aria-live="polite"></p>
+      <button type="button" class="pl-btn" id="lic-next" disabled>Continuar</button>
+    </footer>
+  </main>
   <script defer src="../../js/nucleo/preferencias.js"></script>
   <script defer src="../../js/nucleo/atividade.js"></script>
   <script defer src="../../js/nucleo/carteira.js"></script>
-  <script defer src="../../js/ui/barra-superior.js"></script>
-  <script defer src="../../js/ui/icones-legado.js"></script>
   <script defer src="../../js/dados/jornada.js"></script>
   <script defer src="../../js/nucleo/base.js"></script>
   <script defer src="../../js/nucleo/jornada.js"></script>
@@ -77,9 +50,6 @@
   <script defer src="../../js/dados/troca-presets.js"></script>
   <script defer src="../../js/dados/licoes.js"></script>
   <script defer src="../../js/ui/shell.js"></script>
-  <script defer src="../../js/ui/jogo-ui.js"></script>
-  <script defer src="../../js/ui/fase.js"></script>
-  <script defer src="../../js/ui/resolver.js"></script>
   <script defer src="../../js/ui/atividades/licao.js"></script>
 </body>
 </html>

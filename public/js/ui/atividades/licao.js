@@ -1,20 +1,29 @@
-/* Graphos / licao: motor das atividades guiadas da trilha (seções 1-3 novas, 4.2, 5-8 novas).
-   Cada fase é uma lista de ETAPAS declaradas em js/licao-dados.js. Tipos de etapa:
-     escolha  pergunta de múltipla escolha        numero  resposta numérica
-     marcar   tocar em casas/vértices             ligar   construir arestas tocando dois vértices
-     jogar    mover peças (meta, mínimo, pontos)  julgar  avaliar sequências de movimentos
-     montar   editar uma instância e calcular     texto   justificativa escrita
-   Toda verdade matemática (mínimo, impossibilidade, contagens) é CALCULADA por G.guarini (busca exaustiva),
-   nunca digitada. A fase conclui quando todas as etapas são concluídas: evidência "lic:<fase>". */
+/* Graphos / licao: player das aulas interativas (tela cheia). Etapas em js/dados/licoes.js:
+     explica  conteúdo didático (não vale nota)
+     escolha, numero, marcar, ligar, jogar, julgar, montar   questões: uma verificação cada
+     texto    reflexão com raciocínio de referência (não vale nota; nada é digitado)
+   Progresso = etapas percorridas. Aproveitamento = acertos / questões. A evidência "lic:<fase>" só é enviada
+   à jornada com aproveitamento >= 70%; XP e GCoins continuam decididos por jornada.js e economia.js.
+   Um novo formato é uma função R.<tipo>(c) que desenha em #area e chama pergunta(verificar). */
 (function (G) {
-  if (document.body.dataset.page !== "licao" || (G.fase && G.fase.blocked)) return;
+  if (document.body.dataset.page !== "licao") return;
   const N = G.guarini, D = G.licoes || {}, Jor = G.jornada, $ = G.$;
-  const phase = G.fase && G.fase.focus, def = phase && D[phase.id];
-  const work = $(".work");
-  if (!def) { if (work) work.innerHTML = '<p class="empty">Esta fase ainda não tem atividade.</p>'; return; }
-  const E = def.etapas, ok = E.map(() => false), mem = {}, paths = {};
-  let i = 0, sent = false;
-  const svg = $("#bsvg"), area = $("#area"), fb = $("#fb"), task = $("#ctask"), cta = $("#lic-next"), prog = $("#lic-prog");
+  const param = new URLSearchParams(location.search).get("fase");
+  const own = (p) => p && p.page === "licao";
+  const phase = own(Jor.phase(param)) ? Jor.phase(param) : Jor.pagePhases("licao").find((p) => Jor.status(p.id) === "available") || Jor.pagePhases("licao")[0];
+  const root = $("#conteudo"), def = D[phase.id];
+  const aviso = (titulo, html) => (root.innerHTML = `<section class="pl-end"><h1>${titulo}</h1>${html}<a class="pl-btn" href="${G.href("index.html")}">Voltar ao mapa</a></section>`);
+  if (!Jor.isFree() && Jor.status(phase.id) === "locked") {
+    document.body.classList.add("pl-ended");
+    return aviso("Fase bloqueada", `<p>Antes de ${phase.id} · ${phase.nome}, conclua: ${Jor.missing(phase.id).map((m) => `<a href="${m.href}">${m.id} · ${m.nome}</a>`).join(", ")}.</p>`);
+  }
+  if (!def) return aviso("Atividade em preparação", "<p>Esta fase ainda não tem atividade.</p>");
+  /* Toda aula começa ensinando: sem explicação própria, usa o contexto e o conceito cadastrados na fase. */
+  const E = def.etapas[0].t === "explica" ? def.etapas : [{ t: "explica", titulo: phase.nome, blocos: [phase.contexto, phase.conceito] }, ...def.etapas];
+  const ok = [], score = [], mem = {}, paths = {};
+  let i = 0, check = null, answered = false;
+  const main = root.innerHTML;
+  let svg, area, fb, task, cta, fig;
   const say = (k, h) => { fb.className = "fb " + k; fb.innerHTML = h; };
   const fmt = (n) => Number(n).toLocaleString("pt-BR");
   const T = (x, c) => (typeof x === "function" ? x(c) : x);
@@ -83,137 +92,154 @@
   const pmap = (st) => { const m = {}; st.W.forEach((v) => (m[v] = "W")); st.B.forEach((v) => (m[v] = "B")); return m; };
   const tapOf = (ev) => { const g = ev.target.closest("[data-id]"); return g ? g.dataset.id : null; };
   let onTap = null, onEdge = null;
-  svg.addEventListener("click", (ev) => {
-    const ed = ev.target.closest("[data-edge]");
-    if (ed && onEdge) return onEdge(ed.dataset.edge);
-    const id = tapOf(ev);
-    if (id && onTap) onTap(id);
-  });
-  svg.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { const id = tapOf(ev); if (id && onTap) { ev.preventDefault(); onTap(id); } } });
 
-  /* ---------- Conclusão ---------- */
-  function done(msg) {
-    ok[i] = true;
-    if (msg) say("ok", msg);
-    sync();
+  /* ---------- Resposta ---------- */
+  const total = () => score.filter((x) => x !== undefined).length;
+  const hits = () => score.filter(Boolean).length;
+  const pct = () => (total() ? Math.round((hits() / total()) * 100) : 100);
+  const passed = () => hits() * 10 >= total() * 7;
+  const button = (label, on) => { cta.textContent = label; cta.disabled = !on; };
+  const ready = (on) => !answered && (cta.disabled = !on);
+  /* verificar() devolve true/false (acerto), ou null quando ainda não há uma resposta válida. */
+  const pergunta = (verificar) => { check = verificar; button("Verificar", false); };
+  const atividade = (label = "Continuar", on = true) => { check = null; button(label, on); };
+  function bar() {
+    const n = ok.filter(Boolean).length, v = Math.round((n / E.length) * 100);
+    $("#lic-prog").setAttribute("aria-valuenow", v);
+    $("#lic-prog i").style.width = v + "%";
+    $("#lic-count").textContent = `${n}/${E.length}`;
   }
-  function sync() {
-    prog.innerHTML = E.map((_, k) => `<li class="${ok[k] ? "is-done" : ""}${k === i ? " is-cur" : ""}" aria-label="Etapa ${k + 1}${ok[k] ? " concluída" : ""}${k === i ? " (atual)" : ""}"></li>`).join("");
-    const last = i === E.length - 1;
-    cta.disabled = !ok[i];
-    cta.textContent = last ? "Concluir fase" : "Continuar";
-    if (ok.every(Boolean) && !sent) { sent = true; if (Jor && !Jor.isFree()) Jor.evidence("lic:" + phase.id); }
+  function settle(right, extra) {
+    answered = true; ok[i] = true; bar();
+    if (right !== undefined) score[i] = right;
+    area.classList.add("done");
+    const placar = total() ? `<span>Aproveitamento: ${pct()}% (${hits()} de ${total()})</span>` : "";
+    if (right === false) say("bad", `<b>Não foi dessa vez.</b> ${extra || "Siga em frente, você poderá tentar de novo."} ${placar}`);
+    else if (right) say("ok", `<b>Muito bem, resposta correta!</b> ${extra || ""} ${placar}`);
+    button("Continuar", true);
   }
-  cta.addEventListener("click", () => {
+  function next() {
+    if (i < E.length - 1) { i++; show(); } else finish();
+  }
+  function act() {
     if (cta.disabled) return;
-    if (i < E.length - 1) { i++; show(); }
-    else location.href = G.href ? G.href("index.html") : "index.html";
-  });
+    if (answered) return next();
+    const e = E[i];
+    if (!check) { ok[i] = true; bar(); return next(); }
+    const r = check();
+    if (r === null) return;
+    if (r === "reflexao") return;
+    const c = r.c || mk(e);
+    settle(r.right, r.right ? T(e.expl, c) : r.msg);
+  }
 
-  /* ---------- Tipos de etapa ---------- */
-  const R = {};
-  const opts = (c) => T(c.e.opcoes, c);
-
-  R.escolha = (c) => {
-    const e = c.e, list = opts(c), right = T(e.certa, c);
-    if (e.visual) visual(c); else if (c.cfg) draw(c, { pieces: !e.semPecas ? pmap({ W: c.cfg.W, B: c.cfg.B }) : {}, cut: new Set((c.cfg.cut || []).map((x) => x.slice().sort().join("|"))), grafo: e.grafo });
-    area.innerHTML = `<div class="lic-opts" role="group">${list.map((t, k) => `<button type="button" class="choice" data-k="${k}">${t}</button>`).join("")}</div>`;
-    area.onclick = (ev) => {
-      const b = ev.target.closest("[data-k]");
-      if (!b || ok[i]) return;
-      const k = +b.dataset.k;
-      if (right === "qualquer") { mem.escolha = list[k]; area.querySelectorAll(".choice").forEach((x, j) => x.classList.toggle("on", j === k)); return done(T(e.expl, c) || "Registrado."); }
-      if (k === right) {
-        area.querySelectorAll(".choice").forEach((x, j) => x.classList.toggle("on", j === k));
-        done(`<b>Correto.</b> ${T(e.expl, c) || ""}`);
-      } else say("bad", `<b>Ainda não.</b> ${T(e.errado, c) || "Releia o enunciado e observe a figura."}`);
-    };
+  /* ---------- Resultado ---------- */
+  function finish() {
+    const win = passed(), first = !Jor.isDone(phase.id), coins = () => (G.carteira ? G.carteira.saldo() : 0);
+    const before = coins(), xp = Jor.xp();
+    if (win && !Jor.isFree()) Jor.evidence("lic:" + phase.id);
+    const gc = coins() - before, pts = Jor.xp() - xp;
+    const nx = win && PHASE_AFTER();
+    document.body.classList.add("pl-ended");
+    root.innerHTML = `<section class="pl-end ${win ? "win" : "lose"}" role="status">
+      <div class="pl-medal" aria-hidden="true">${win ? "★" : "↻"}</div>
+      <h1>${win ? "Fase concluída!" : "Ainda não foi desta vez"}</h1>
+      <p>${phase.id} · ${phase.nome}</p>
+      <strong class="pl-pct">${pct()}%</strong>
+      <dl><div><dt>Acertos</dt><dd id="r-ok">${hits()}</dd></div><div><dt>Erros</dt><dd id="r-bad">${total() - hits()}</dd></div><div><dt>Etapas</dt><dd>${E.length}</dd></div></dl>
+      <p>${!win ? "Para concluir são necessários 70% de acertos. Tente de novo quando quiser." : Jor.isFree() ? "Modo livre: sem recompensas." : first ? `Recompensas: +${pts} XP${gc ? ` e +${gc} GCoins` : ""}` : "Revisão registrada. A recompensa já tinha sido recebida."}</p>
+      ${win ? (nx ? `<a class="pl-btn" id="lic-go" href="${nx.href}">Continuar para a próxima fase</a>` : "") : '<button type="button" class="pl-btn" id="lic-retry">Refazer a fase</button>'}
+      <a class="pl-btn ghost" href="${G.href("index.html")}">Voltar ao mapa</a></section>`;
+    const again = $("#lic-retry");
+    if (again) again.onclick = () => { i = 0; ok.length = score.length = 0; Object.keys(mem).forEach((k) => delete mem[k]); Object.keys(paths).forEach((k) => delete paths[k]); mount(); };
+  }
+  const PHASE_AFTER = () => {
+    const n = Jor.PHASES[Jor.PHASES.findIndex((p) => p.id === phase.id) + 1];
+    return n && (Jor.isFree() || Jor.status(n.id) !== "locked") ? n : null;
   };
 
-  R.numero = (c) => {
-    const e = c.e;
-    if (e.visual) visual(c); else if (c.cfg) draw(c, { pieces: pmap({ W: c.cfg.W, B: c.cfg.B }), grafo: e.grafo, dots: e.dots });
-    area.innerHTML = `<label class="lic-num">Sua resposta <input id="lic-in" type="number" inputmode="numeric" min="0"/></label><button type="button" class="btn p sm" id="lic-ver">Verificar</button>`;
-    const check = () => {
-      if (ok[i]) return;
-      const v = $("#lic-in").value;
-      if (v === "") return say("info", "Digite um número.");
-      if (Number(v) === T(e.valor, c)) done(`<b>Correto.</b> ${T(e.expl, c) || ""}`);
-      else say("bad", `<b>Ainda não.</b> ${T(e.errado, c) || "Confira a contagem e tente de novo."}`);
+  /* ---------- Formatos ---------- */
+  const R = {};
+  const shuffle = (a) => { for (let k = a.length - 1; k > 0; k--) { const j = Math.floor(Math.random() * (k + 1)); [a[k], a[j]] = [a[j], a[k]]; } return a; };
+  const pressed = (sel, on) => area.querySelectorAll(sel).forEach((b) => { const y = on(b); b.classList.toggle("on", y); b.setAttribute("aria-pressed", String(y)); });
+  const cutSet = (cfg) => new Set((cfg.cut || []).map((x) => x.slice().sort().join("|")));
+  const figure = (c, pieces = true) => c.cfg && draw(c, { pieces: pieces && c.cfg.W ? pmap(c.cfg) : {}, cut: cutSet(c.cfg), grafo: c.e.grafo, dots: c.e.dots });
+
+  R.explica = (c) => {
+    const e = c.e, hot = new Set((e.arestas || []).map((a) => a.slice().sort().join("|")));
+    if (c.cfg) draw(c, { cls: Object.fromEntries((e.vertices || []).map((v) => [v, "sel"])), edgeCls: (a, b) => (hot.has([a, b].sort().join("|")) ? " hot" : "") });
+    area.innerHTML = e.blocos.map((b) => `<p>${b}</p>`).join("");
+    atividade();
+  };
+
+  function choices(list, order, right) {
+    let pick = null;
+    area.innerHTML = `<div class="lic-opts" role="group" aria-label="Alternativas">${order.map((k) => `<button type="button" class="choice" data-k="${k}" aria-pressed="false">${list[k]}</button>`).join("")}</div>`;
+    area.onclick = (ev) => {
+      const b = ev.target.closest("[data-k]");
+      if (!b || answered) return;
+      pick = +b.dataset.k;
+      pressed(".choice", (x) => x === b);
+      if (right === null) mem.escolha = list[pick];
+      ready(true);
     };
-    $("#lic-ver").onclick = check;
-    $("#lic-in").onkeydown = (ev) => ev.key === "Enter" && check();
+    if (right === null) atividade("Continuar", false);
+    else pergunta(() => ({ right: pick === right }));
+  }
+  R.escolha = (c) => {
+    const list = T(c.e.opcoes, c), right = T(c.e.certa, c);
+    if (c.e.visual) visual(c); else figure(c, !c.e.semPecas);
+    choices(list, shuffle(list.map((_, k) => k)), right === "qualquer" ? null : right);
+  };
+  R.numero = (c) => {
+    if (c.e.visual) visual(c); else figure(c);
+    const v = T(c.e.valor, c), set = new Set([v]);
+    shuffle([v - 2, v - 1, v + 1, v + 2, v + 3, v * 2].filter((n) => n >= 0 && n !== v)).forEach((n) => set.size < 4 && set.add(n));
+    const list = [...set].sort((a, b) => a - b);
+    choices(list, list.map((_, k) => k), list.indexOf(v));
+    area.firstElementChild.classList.add("num");
   };
 
   R.texto = (c) => {
-    const e = c.e, min = e.min || 40;
-    if (c.cfg) draw(c, { pieces: pmap({ W: c.cfg.W, B: c.cfg.B }) }); else svg.innerHTML = "";
-    area.innerHTML = `<label class="lic-txt">Explique com suas palavras<textarea id="lic-t" rows="4" maxlength="800" placeholder="Escreva seu raciocínio…"></textarea></label><p class="mut" id="lic-cnt">0 / ${min} caracteres no mínimo</p><button type="button" class="btn p sm" id="lic-send" disabled>Enviar justificativa</button>`;
-    const t = $("#lic-t");
-    t.oninput = () => { const n = t.value.trim().length; $("#lic-cnt").textContent = `${n} / ${min} caracteres no mínimo`; $("#lic-send").disabled = n < min || ok[i]; };
-    $("#lic-send").onclick = () => done(`Justificativa registrada. <b>Compare com este raciocínio:</b> ${T(e.modelo, c)}`);
+    figure(c);
+    area.innerHTML = '<p class="mut">Pense na sua resposta e depois compare. Esta etapa não vale nota.</p>';
+    atividade("Ver raciocínio");
+    check = () => { area.innerHTML = `<p class="pl-model"><b>Um raciocínio possível:</b> ${T(c.e.modelo, c)}</p>`; answered = true; ok[i] = true; bar(); button("Continuar", true); return "reflexao"; };
   };
 
+  const same = (a, b) => a.size === b.size && [...a].every((v) => b.has(v));
   R.marcar = (c) => {
     const e = c.e, want = new Set(T(e.alvo, c)), sel = new Set();
-    const redraw = () => draw(c, { pieces: e.pecas && c.cfg ? pmap({ W: c.cfg.W, B: c.cfg.B }) : {}, cls: Object.fromEntries([...sel].map((v) => [v, "sel"])), dots: e.dots, grafo: e.grafo });
-    redraw();
-    area.innerHTML = `<p class="mut" id="lic-sel"></p><button type="button" class="btn p sm" id="lic-ver">Verificar</button> <button type="button" class="btn sm" id="lic-clr">Limpar</button>`;
-    const info = () => ($("#lic-sel").textContent = sel.size ? `Selecionadas: ${[...sel].sort().join(", ")}` : "Nada selecionado.");
-    info();
+    const redraw = () => draw(c, { pieces: e.pecas && c.cfg ? pmap(c.cfg) : {}, cls: Object.fromEntries([...sel].map((v) => [v, "sel"])), dots: e.dots, grafo: e.grafo });
+    const info = () => { area.innerHTML = `<p class="mut">${sel.size ? "Selecionadas: " + [...sel].sort().map((v) => (c.cfg.graph && c.cfg.graph.nodes.find((n) => n.id === v) || {}).label || v).join(", ") : "Toque na figura para selecionar."}</p>`; };
+    redraw(); info();
+    pergunta(() => ({ right: e.qualquer ? [...sel].every((v) => want.has(v)) : same(sel, want) }));
     onTap = (id) => {
-      if (ok[i]) return;
-      if (c.g && !c.g.adj[id]) return say("info", `${id} não existe neste tabuleiro.`);
-      if (e.qualquer) {
-        if (want.has(id)) { sel.add(id); redraw(); return done(`<b>Correto.</b> ${T(e.expl, c) || ""}`); }
-        return say("bad", `<b>${id} não serve.</b> ${T(e.errado, c) || "Lembre-se do deslocamento em L."}`);
-      }
-      sel.has(id) ? sel.delete(id) : sel.add(id);
-      redraw(); info();
-    };
-    $("#lic-clr").onclick = () => { sel.clear(); redraw(); info(); };
-    $("#lic-ver").onclick = () => {
-      if (ok[i] || e.qualquer) return;
-      const miss = [...want].filter((v) => !sel.has(v)), extra = [...sel].filter((v) => !want.has(v));
-      if (!miss.length && !extra.length) done(`<b>Correto.</b> ${T(e.expl, c) || ""}`);
-      else say("bad", `<b>Ainda não.</b> ${extra.length ? `Há ${extra.length} marcada${extra.length > 1 ? "s" : ""} a mais. ` : ""}${miss.length ? `Faltam ${miss.length}. ` : ""}${T(e.errado, c) || ""}`);
+      if (answered) return;
+      if (e.qualquer) { sel.clear(); sel.add(id); } else sel.has(id) ? sel.delete(id) : sel.add(id);
+      redraw(); info(); ready(sel.size > 0);
     };
   };
 
   R.ligar = (c) => {
     const e = c.e, key = ([a, b]) => [a, b].sort().join("|"), want = new Set(T(e.alvo, c).map(key)), have = new Set();
     let first = null;
-    const redraw = () => {
-      const list = [...have].map((k) => k.split("|"));
-      draw(c, { edges: list, dots: true, cls: first ? { [first]: "sel" } : {}, grafo: false, pieces: {} });
-    };
     const base = c.cfg.graph ? { ...c, g: { ...c.g, E: [] } } : c;
-    const redraw2 = () => { const list = [...have].map((k) => k.split("|")); draw(base, { edges: list, dots: true, cls: first ? { [first]: "sel" } : {} }); };
-    redraw2();
-    area.innerHTML = `<p class="mut" id="lic-sel"></p><button type="button" class="btn p sm" id="lic-ver">Verificar</button> <button type="button" class="btn sm" id="lic-clr">Limpar</button>`;
-    const info = () => ($("#lic-sel").textContent = `${have.size} ${have.size === 1 ? "aresta construída" : "arestas construídas"}. Toque em dois vértices para ligá-los (ou desligá-los).`);
-    info();
+    const redraw = () => draw(base, { edges: [...have].map((k) => k.split("|")), dots: true, cls: first ? { [first]: "sel" } : {} });
+    const info = () => (area.innerHTML = `<p class="mut">Toque em dois pontos para ligar ou desligar. Ligações: ${have.size}</p>`);
+    redraw(); info();
+    pergunta(() => ({ right: same(have, want) }));
     onTap = (id) => {
-      if (ok[i]) return;
-      if (!first) { first = id; return redraw2(); }
-      if (first === id) { first = null; return redraw2(); }
-      const k = key([first, id]);
-      have.has(k) ? have.delete(k) : have.add(k);
-      first = null; redraw2(); info();
-    };
-    $("#lic-clr").onclick = () => { have.clear(); first = null; redraw2(); info(); };
-    $("#lic-ver").onclick = () => {
-      if (ok[i]) return;
-      const miss = [...want].filter((k) => !have.has(k)), extra = [...have].filter((k) => !want.has(k));
-      if (!miss.length && !extra.length) done(`<b>Correto.</b> ${T(e.expl, c) || ""}`);
-      else say("bad", `<b>Ainda não.</b> ${extra.length ? `${extra.length} aresta${extra.length > 1 ? "s" : ""} não ${extra.length > 1 ? "existem" : "existe"} no problema. ` : ""}${miss.length ? `Faltam ${miss.length}. ` : ""}${T(e.errado, c) || ""}`);
+      if (answered) return;
+      if (!first) first = id;
+      else { if (first !== id) { const k = key([first, id]); have.has(k) ? have.delete(k) : have.add(k); } first = null; }
+      redraw(); info(); ready(have.size > 0);
     };
   };
 
-  /* ---- jogar: mover peças ---- */
   R.jogar = (c) => {
     const e = c.e, cfg = c.cfg, g = c.g;
-    let cur = { W: [...cfg.W], B: [...cfg.B] }, log = [], sel = null, cp = 0, cpStart = 0, hintMove = null, cps = null;
+    let cur, log, sel, cp, cpStart, hint, used = false, cps = null;
     if (e.pontos) {
       let st = { W: [...cfg.W], B: [...cfg.B] };
       cps = [];
@@ -221,125 +247,125 @@
     }
     const goal = () => (cps ? cps[cp] : N.goalOf(cfg));
     const forb = (col) => (cfg.forbid && cfg.forbid[col]) || [];
+    const enough = () => log.length >= e.livre.movimentos && (!e.livre.duasCores || new Set(log.map((m) => m.c)).size === 2);
     const render = () => {
       const cls = {};
       Object.keys(cfg.forbid || {}).forEach((col) => forb(col).forEach((v) => (cls[v] = (cls[v] || "") + " forb")));
       if (sel) N.legalMoves(g, cur, cfg).filter((m) => m.f === sel).forEach((m) => (cls[m.t] = (cls[m.t] || "") + " nb"));
       if (sel) cls[sel] = (cls[sel] || "") + " sel";
-      if (hintMove) cls[hintMove.t] = (cls[hintMove.t] || "") + " nb";
+      if (hint) cls[hint.t] = (cls[hint.t] || "") + " nb";
       const gl = e.livre ? { W: [], B: [] } : goal();
-      const marks = [...gl.W.map((id) => ({ id, kind: "W" })), ...gl.B.map((id) => ({ id, kind: "B" }))];
-      draw(c, { pieces: pmap(cur), cls, marks });
-      const lines = [`Movimentos: <b>${log.length}</b>`];
-      if (cps) lines.push(`Etapa <b>${cp + 1}/${cps.length}</b>: até ${e.pontos.cada + e.pontos.folga} movimentos`);
-      if (e.livre) lines.push(`Movimentos legais agora: <b>${N.legalMoves(g, cur, cfg).length}</b>`);
-      $("#lic-score").innerHTML = lines.join(" · ");
+      draw(c, { pieces: pmap(cur), cls, marks: [...gl.W.map((id) => ({ id, kind: "W" })), ...gl.B.map((id) => ({ id, kind: "B" }))] });
+      const extra = cps ? ` · Marca ${cp + 1} de ${cps.length} (até ${e.pontos.cada + e.pontos.folga} movimentos)` : cfg.forbid ? " · Casas listradas são proibidas" : "";
+      $("#lic-score").textContent = `Movimentos: ${log.length}${extra}`;
     };
-    area.innerHTML = `<p class="lic-score" id="lic-score"></p>${cfg.forbid ? `<p class="mut">Casas proibidas (listradas): ${["W", "B"].filter((k) => forb(k).length).map((k) => `${k === "W" ? "brancas" : "pretas"} não entram em ${forb(k).join(", ")}`).join("; ")}.</p>` : ""}<div class="lic-row"><button type="button" class="btn sm" id="lic-undo">Desfazer</button> <button type="button" class="btn sm" id="lic-rst">Reiniciar</button>${e.semDica ? "" : ' <button type="button" class="btn sm" id="lic-hint">Dica</button>'}</div>`;
-    const reset = () => { cur = { W: [...cfg.W], B: [...cfg.B] }; log = []; sel = null; cp = 0; cpStart = 0; hintMove = null; render(); };
-    const afterMove = () => {
+    area.innerHTML = `<p class="mut" id="lic-score"></p><div class="lic-row"><button type="button" class="pl-mini" id="lic-undo">Desfazer</button><button type="button" class="pl-mini" id="lic-rst">Reiniciar</button>${e.semDica || e.livre ? "" : '<button type="button" class="pl-mini" id="lic-hint">Dica (não vale ponto)</button>'}</div>`;
+    const reset = () => { cur = { W: [...cfg.W], B: [...cfg.B] }; log = []; sel = hint = null; cp = cpStart = 0; say("", ""); render(); if (e.livre) button("Continuar", false); else ready(false); };
+    const wrong = () => {
       const gl = goal();
-      if (e.livre) {
-        const cores = new Set(log.map((m) => m.c));
-        if (log.length >= e.livre.movimentos && (!e.livre.duasCores || cores.size === 2)) done(`<b>Exploração concluída.</b> ${T(e.expl, c) || ""}`);
-        else say("info", `Faça ${Math.max(0, e.livre.movimentos - log.length)} movimento(s) a mais${e.livre.duasCores && cores.size < 2 ? " e mova as duas cores" : ""}.`);
-        return;
-      }
-      if (!(N.same(cur.W, gl.W) && N.same(cur.B, gl.B))) {
-        if (cps && log.length - cpStart > e.pontos.cada + e.pontos.folga) say("bad", "Você passou do orçamento desta etapa. Use <b>Desfazer</b> e planeje o caminho até as marcas.");
-        else say("info", "Continue.");
-        return;
-      }
-      if (cps && cp < cps.length - 1) { cp++; cpStart = log.length; hintMove = null; render(); return say("ok", `<b>Etapa alcançada.</b> Próxima marca no tabuleiro (${cp + 1}/${cps.length}).`); }
-      const sol = e.pontos || e.sempreMin ? null : null;
-      if (e.limite === "min" && log.length !== c.sol.min) { say("bad", `Resolvido em <b>${log.length}</b> movimentos, mas o mínimo é <b>${c.sol.min}</b>. Reinicie e procure um caminho mais curto.`); return; }
-      if (e.diferente) {
-        const r = c.sol.moves[0];
-        if (log[0].f === r.f && log[0].t === r.t) { say("bad", `Você começou igual à solução de referência (${r.f} → ${r.t}). Reinicie e comece de outro jeito.`); return; }
-      }
-      if (e.difereDe !== undefined && paths[e.difereDe] === log.map((m) => m.f + m.t).join()) { say("bad", "Esse caminho é idêntico ao da etapa anterior. Procure outro."); return; }
+      if ((cps && cp < cps.length - 1) || !(N.same(cur.W, gl.W) && N.same(cur.B, gl.B))) return true;
+      if (cps && log.length - cpStart > e.pontos.cada + e.pontos.folga) return true;
+      if (e.limite === "min" && log.length !== c.sol.min) return true;
+      if (e.diferente && log[0].f === c.sol.moves[0].f && log[0].t === c.sol.moves[0].t) return true;
+      return e.difereDe !== undefined && paths[e.difereDe + 1] === log.map((m) => m.f + m.t).join();
+    };
+    if (e.livre) atividade("Continuar", false);
+    else pergunta(() => {
       paths[i] = log.map((m) => m.f + m.t).join();
-      done(`<b>Resolvido em ${log.length} movimentos.</b> ${T(e.expl, { ...c, n: log.length }) || ""}`);
-    };
+      const bad = wrong();
+      return { c: { ...c, n: log.length }, right: !bad && !used, msg: !bad && used ? "Você chegou lá com dica, por isso não conta como acerto." : "" };
+    });
     onTap = (id) => {
-      if (ok[i]) return;
-      hintMove = null;
+      if (answered) return;
+      hint = null;
       const here = cur.W.includes(id) ? "W" : cur.B.includes(id) ? "B" : null;
-      if (sel && !here) {
-        const m = N.legalMoves(g, cur, cfg).find((x) => x.f === sel && x.t === id);
-        if (m) { cur = N.apply(cur, m); log.push(m); sel = null; render(); return afterMove(); }
-        const gone = (cfg.removed || []).includes(id);
-        return say("bad", gone ? `A casa ${id} não existe neste tabuleiro.` : !g.adj[sel] || !g.adj[sel].includes(id) ? `${sel} e ${id} não estão ligadas: o salto precisa ser em L${cfg.cut || cfg.graph ? " e a ligação precisa existir" : ""}.` : forb(cur.W.includes(sel) ? "W" : "B").includes(id) ? `${id} é proibida para esta cor.` : "Esse movimento não é permitido.");
+      if (here) { sel = sel === id ? null : id; return render(); }
+      const m = sel && N.legalMoves(g, cur, cfg).find((x) => x.f === sel && x.t === id);
+      if (!m) return say("info", sel ? "Esse movimento não é permitido." : "Toque primeiro numa peça.");
+      cur = N.apply(cur, m); log.push(m); sel = null; say("", "");
+      if (cps && cp < cps.length - 1) {
+        const gl = goal();
+        if (N.same(cur.W, gl.W) && N.same(cur.B, gl.B) && log.length - cpStart <= e.pontos.cada + e.pontos.folga) { cp++; cpStart = log.length; say("info", "Marca alcançada. Siga para a próxima."); }
       }
-      if (here) { sel = sel === id ? null : id; render(); return say("info", sel ? `Peça em ${id} selecionada. Toque numa casa marcada.` : "Seleção removida."); }
-      say("info", "Toque primeiro numa peça.");
+      render();
+      if (e.livre) { if (enough()) { ok[i] = true; bar(); button("Continuar", true); answered = true; say("ok", `<b>Exploração concluída.</b> ${T(e.expl, c) || ""}`); } }
+      else ready(true);
     };
-    $("#lic-undo").onclick = () => { if (ok[i]) return; const m = log.pop(); if (m) { cur[m.c] = cur[m.c].map((v) => (v === m.t ? m.f : v)); sel = null; hintMove = null; render(); say("info", "Movimento desfeito."); } };
-    $("#lic-rst").onclick = () => { if (ok[i]) return; reset(); say("info", "Nova tentativa."); };
+    $("#lic-undo").onclick = () => { if (answered) return; const m = log.pop(); if (m) { cur[m.c] = cur[m.c].map((v) => (v === m.t ? m.f : v)); sel = hint = null; render(); ready(!e.livre && log.length > 0); } };
+    $("#lic-rst").onclick = () => !answered && reset();
     const hb = $("#lic-hint");
     if (hb) hb.onclick = () => {
-      if (ok[i]) return;
-      const gl = goal(), r = N.solveFrom({ ...cfg, goal: gl }, cur, { graph: g });
-      if (r.status !== "ok") return say("bad", "A partir desta posição a meta não pode mais ser alcançada. Use Desfazer ou Reiniciar.");
+      if (answered) return;
+      const r = N.solveFrom({ ...cfg, goal: goal() }, cur, { graph: g });
+      if (r.status !== "ok") return say("info", "Desta posição não dá para chegar à meta. Desfaça ou reinicie.");
       if (!r.moves.length) return;
-      hintMove = r.moves[0]; sel = hintMove.f; render();
-      say("info", `Dica: mova de <b>${hintMove.f}</b> para <b>${hintMove.t}</b>. Faltam ${r.min} movimentos no mínimo a partir daqui.`);
+      used = true; hint = r.moves[0]; sel = hint.f; render();
+      say("info", `Dica: mova de <b>${hint.f}</b> para <b>${hint.t}</b>.`);
     };
     reset();
-    say("info", e.livre ? "Toque numa peça e depois numa casa destacada." : "Toque numa peça e depois numa casa destacada. As marcas pequenas mostram a meta.");
   };
 
-  /* ---- julgar: avaliar sequências ---- */
   R.julgar = (c) => {
     const e = c.e, items = e.itens(c), cfg = c.cfg;
-    const truth = items.map((it) => { const p = N.play(cfg, it.moves, c.g); return p.bad ? { k: 1, err: p.bad.i } : { k: p.solved ? 0 : 2 }; });
+    const truth = items.map((it) => { const p = N.play(cfg, it.moves, c.g); return p.bad ? { k: 1, err: p.bad.i + 1 } : { k: p.solved ? 0 : 2 }; });
+    const ans = items.map(() => ({}));
     let who = 0, step = 0;
-    const cur = () => { const st = { W: [...cfg.W], B: [...cfg.B] }; let s = st; for (let k = 0; k < step; k++) { const m = items[who].moves[k]; if (!N.legalMoves(c.g, s, cfg).some((x) => x.f === m.f && x.t === m.t && x.c === m.c)) break; s = N.apply(s, m); } return s; };
-    const show1 = () => { draw(c, { pieces: pmap(cur()) }); $("#lic-step").textContent = `Sequência ${who + 1}, movimento ${step}/${items[who].moves.length}`; };
-    area.innerHTML = items.map((it, k) => `<fieldset class="lic-item"><legend>Sequência ${k + 1}</legend><p class="mono">${it.moves.map((m, j) => `${j + 1}. ${m.f}→${m.t}`).join("  ")}</p><button type="button" class="btn sm" data-view="${k}">Ver no tabuleiro</button> <select data-ans="${k}" aria-label="Avaliação da sequência ${k + 1}"><option value="">Escolha…</option><option value="0">Válida e resolve o problema</option><option value="1">Tem um movimento ilegal</option><option value="2">Só movimentos legais, mas não resolve</option></select>${truth[k].k === 1 ? ` <label>Primeiro movimento ilegal: nº <input type="number" min="1" data-err="${k}" style="width:4.5em"/></label>` : ""}</fieldset>`).join("") +
-      `<div class="lic-row"><button type="button" class="btn sm" id="lic-prev">◀</button> <span id="lic-step" class="mut"></span> <button type="button" class="btn sm" id="lic-nxt">▶</button> <button type="button" class="btn p sm" id="lic-ver">Verificar</button></div>`;
-    area.onclick = (ev) => { const b = ev.target.closest("[data-view]"); if (b) { who = +b.dataset.view; step = 0; show1(); } };
-    $("#lic-prev").onclick = () => { step = Math.max(0, step - 1); show1(); };
-    $("#lic-nxt").onclick = () => { step = Math.min(items[who].moves.length, step + 1); show1(); };
-    $("#lic-ver").onclick = () => {
-      if (ok[i]) return;
-      const bad = [];
-      items.forEach((_, k) => {
-        const a = area.querySelector(`[data-ans="${k}"]`).value;
-        if (a === "" || +a !== truth[k].k) bad.push(`Sequência ${k + 1}`);
-        else if (truth[k].k === 1) { const n = area.querySelector(`[data-err="${k}"]`).value; if (+n !== truth[k].err + 1) bad.push(`Sequência ${k + 1} (nº do movimento ilegal)`); }
-      });
-      if (!bad.length) done(`<b>Correto.</b> ${T(e.expl, c) || ""}`);
-      else say("bad", `<b>Revise:</b> ${bad.join("; ")}. Use <i>Ver no tabuleiro</i> e ande pelos movimentos com ◀ ▶.`);
+    const board = () => { let s = { W: [...cfg.W], B: [...cfg.B] }; for (const m of items[who].moves.slice(0, step)) { if (!N.legalMoves(c.g, s, cfg).some((x) => x.f === m.f && x.t === m.t && x.c === m.c)) break; s = N.apply(s, m); } draw(c, { pieces: pmap(s) }); };
+    const full = () => ans.every((a, k) => a.k !== undefined && (a.k !== 1 || truth[k].k !== 1 || a.err));
+    const render = () => {
+      const it = items[who], a = ans[who], n = it.moves.length;
+      board();
+      area.innerHTML = `<div class="lic-row">${items.map((_, k) => `<button type="button" class="pl-mini${k === who ? " on" : ""}" data-view="${k}">Sequência ${k + 1}${ans[k].k !== undefined ? " ✓" : ""}</button>`).join("")}</div>
+        <p class="mono">${it.moves.map((m, j) => (j === step - 1 ? `<b>${m.f}→${m.t}</b>` : `${m.f}→${m.t}`)).join(" ")}</p>
+        <div class="lic-row"><button type="button" class="pl-mini" data-step="-1" aria-label="Movimento anterior">◀</button><span class="mut">${step}/${n}</span><button type="button" class="pl-mini" data-step="1" aria-label="Próximo movimento">▶</button></div>
+        <div class="lic-row">${["Válida e resolve", "Tem lance ilegal", "Legal, não resolve"].map((t, k) => `<button type="button" class="pl-mini${a.k === k ? " on" : ""}" data-ans="${k}" aria-pressed="${a.k === k}">${t}</button>`).join("")}</div>
+        ${a.k === 1 && truth[who].k === 1 ? `<div class="lic-row"><span class="mut">1º ilegal:</span>${it.moves.map((_, j) => `<button type="button" class="pl-mini${a.err === j + 1 ? " on" : ""}" data-err="${j + 1}">${j + 1}</button>`).join("")}</div>` : ""}`;
     };
-    show1();
+    pergunta(() => ({ right: ans.every((a, k) => a.k === truth[k].k && (a.k !== 1 || a.err === truth[k].err)) }));
+    area.onclick = (ev) => {
+      const d = (ev.target.closest("button") || {}).dataset;
+      if (!d) return;
+      if (d.view) { who = +d.view; step = 0; }
+      else if (d.step) step = Math.max(0, Math.min(items[who].moves.length, step + +d.step));
+      else if (!answered && d.ans) ans[who] = { k: +d.ans };
+      else if (!answered && d.err) ans[who].err = +d.err;
+      render(); ready(full());
+    };
+    render();
   };
 
-  /* ---- montar: editar e calcular uma instância ---- */
   R.montar = (c) => {
     const e = c.e, ini = T(e.inicio, c) || { rows: 3, cols: 4 }, p = e.permite || {};
-    let rows = ini.rows, cols = ini.cols, removed = new Set(ini.removed || []), cut = new Set((ini.cut || []).map((x) => x.slice().sort().join("|")));
-    let W = [...(ini.W || [])], B = [...(ini.B || [])], tool = p.pecas === false ? "aresta" : "W", pred = null, last = null;
+    let rows = ini.rows, cols = ini.cols, removed = new Set(ini.removed || []), cut = cutSet(ini);
+    let W = [...(ini.W || [])], B = [...(ini.B || [])], tool = p.pecas === false ? "aresta" : "W", pv = null;
     const cfgNow = () => ({ rows, cols, removed: [...removed], cut: [...cut].map((k) => k.split("|")), W, B });
-    const cx = () => { const cfg = cfgNow(); return { ...c, cfg, g: N.build(cfg) }; };
     const redraw = () => {
-      const k = cx();
-      draw(k, { pieces: pmap({ W, B }), grafo: true, edgeTap: p.arestas, cut, marks: [...B.map((id) => ({ id, kind: "W" })), ...W.map((id) => ({ id, kind: "B" }))].filter((m) => !removed.has(m.id)) });
-      $("#lic-cap").textContent = `${rows}×${cols} · ${rows * cols - removed.size} casas · ${W.length} brancas · ${B.length} pretas${cut.size ? ` · ${cut.size} aresta(s) cortada(s)` : ""}`;
+      const cfg = cfgNow();
+      draw({ ...c, cfg, g: N.build(cfg) }, { pieces: pmap({ W, B }), grafo: true, edgeTap: p.arestas, cut, marks: [...B.map((id) => ({ id, kind: "W" })), ...W.map((id) => ({ id, kind: "B" }))].filter((m) => !removed.has(m.id)) });
+      $("#lic-cap").textContent = `${rows}×${cols} · ${W.length} brancas · ${B.length} pretas${cut.size ? ` · ${cut.size} cortada(s)` : ""}`;
     };
-    const sel = (id, v, a, b) => `<label>${id}<select id="${id}">${[2, 3, 4, 5].map((n) => `<option${n === v ? " selected" : ""}>${n}</option>`).join("")}</select></label>`;
-    area.innerHTML = `<p class="mut" id="lic-cap"></p><div class="lic-row">${p.dim ? `<label>Linhas <select id="lr">${[2, 3, 4, 5].map((n) => `<option${n === rows ? " selected" : ""}>${n}</option>`).join("")}</select></label> <label>Colunas <select id="lc">${[2, 3, 4, 5].map((n) => `<option${n === cols ? " selected" : ""}>${n}</option>`).join("")}</select></label>` : ""}</div>
-      <div class="seg lic-tools" id="lic-tools">${p.pecas === false ? "" : '<button type="button" data-tool="W">♘ Branca</button><button type="button" data-tool="B">♞ Preta</button>'}${p.casas ? '<button type="button" data-tool="casa">Remover casa</button>' : ""}${p.arestas ? '<button type="button" data-tool="aresta">Cortar aresta</button>' : ""}</div>
-      ${e.prever ? '<div class="lic-pred" role="group" aria-label="Sua previsão"><b>Antes de calcular, preveja:</b> <label><input type="radio" name="pv" value="ok"> tem solução</label> <label><input type="radio" name="pv" value="no"> não tem solução</label></div>' : ""}
-      <div class="lic-row"><button type="button" class="btn p sm" id="lic-calc">Calcular</button> <button type="button" class="btn sm" id="lic-clrp">Limpar peças</button></div><div id="lic-res" class="lic-res"></div>`;
-    const tools = () => area.querySelectorAll("[data-tool]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.tool === tool)));
-    tools();
-    $("#lic-tools").onclick = (ev) => { const b = ev.target.closest("[data-tool]"); if (b) { tool = b.dataset.tool; tools(); } };
-    const dim = () => { rows = +$("#lr").value; cols = +$("#lc").value; removed = new Set([...removed].filter((v) => N.parse(v).r < rows && N.parse(v).c < cols)); const ok2 = (v) => N.parse(v).r < rows && N.parse(v).c < cols; W = W.filter(ok2); B = B.filter(ok2); cut = new Set(); redraw(); };
-    if (p.dim) { $("#lr").onchange = dim; $("#lc").onchange = dim; }
-    $("#lic-clrp").onclick = () => { W = []; B = []; redraw(); };
+    const tb = (id, label) => `<button type="button" class="pl-mini" data-tool="${id}">${label}</button>`;
+    const dimb = (k, label) => `<span class="mut">${label}</span><button type="button" class="pl-mini" data-dim="${k}" data-d="-1" aria-label="Menos ${label}">−</button><button type="button" class="pl-mini" data-dim="${k}" data-d="1" aria-label="Mais ${label}">+</button>`;
+    area.innerHTML = `<p class="mut" id="lic-cap"></p>${p.dim ? `<div class="lic-row">${dimb("rows", "linhas")}${dimb("cols", "colunas")}</div>` : ""}
+      <div class="lic-row">${p.pecas === false ? "" : tb("W", "♘ Branca") + tb("B", "♞ Preta")}${p.casas ? tb("casa", "Remover casa") : ""}${p.arestas ? tb("aresta", "Cortar aresta") : ""}<button type="button" class="pl-mini" id="lic-clrp">Limpar peças</button></div>
+      ${e.prever ? '<div class="lic-row"><span class="mut">Sua previsão:</span><button type="button" class="pl-mini" data-pv="ok">Tem solução</button><button type="button" class="pl-mini" data-pv="no">Não tem</button></div>' : ""}`;
+    const tools = () => { pressed("[data-tool]", (b) => b.dataset.tool === tool); pressed("[data-pv]", (b) => b.dataset.pv === pv); };
+    area.onclick = (ev) => {
+      const b = ev.target.closest("button");
+      if (!b || answered) return;
+      const d = b.dataset;
+      if (d.tool) tool = d.tool;
+      else if (d.pv) pv = d.pv;
+      else if (d.dim) {
+        const lim = (n) => Math.max(2, Math.min(5, n + +d.d));
+        if (d.dim === "rows") rows = lim(rows); else cols = lim(cols);
+        const fits = (v) => N.parse(v).r < rows && N.parse(v).c < cols;
+        removed = new Set([...removed].filter(fits)); W = W.filter(fits); B = B.filter(fits); cut = new Set();
+      } else if (b.id === "lic-clrp") { W = []; B = []; }
+      say("", ""); tools(); redraw();
+    };
     onTap = (id) => {
-      if (ok[i] && !e.reabrir) return;
+      if (answered) return;
       if (tool === "casa") {
         if (W.includes(id) || B.includes(id)) return say("info", "Tire a peça antes de remover a casa.");
         removed.has(id) ? removed.delete(id) : removed.add(id); cut = new Set([...cut].filter((k) => k.split("|").every((v) => !removed.has(v)))); return redraw();
@@ -353,28 +379,23 @@
         redraw();
       }
     };
-    onEdge = (k) => { if (tool !== "aresta") return say("info", 'Escolha "Cortar aresta" para tocar nas arestas.'); cut.has(k) ? cut.delete(k) : cut.add(k); redraw(); };
-    $("#lic-calc").onclick = () => {
-      const cfg = cfgNow(), res = $("#lic-res");
-      const pv = (area.querySelector('input[name="pv"]:checked') || {}).value;
-      if (e.prever && !pv) return say("info", "Faça sua previsão antes de calcular.");
-      if (!W.length || W.length !== B.length) return say("bad", "Use o mesmo número (pelo menos 1) de peças brancas e pretas.");
-      const errs = N.check(cfg); if (errs.length) return say("bad", errs[0]);
-      if (N.stateSpace(rows * cols - removed.size, W.length, B.length) > 400000) return say("bad", "Posições demais para a busca exata. Use menos peças ou um tabuleiro menor.");
+    onEdge = (k) => { if (answered) return; if (tool !== "aresta") return say("info", 'Escolha "Cortar aresta" para tocar nas arestas.'); cut.has(k) ? cut.delete(k) : cut.add(k); redraw(); };
+    pergunta(() => {
+      const cfg = cfgNow(), no = (m) => (say("info", m), null);
+      if (e.prever && !pv) return no("Faça sua previsão antes de verificar.");
+      if (!W.length || W.length !== B.length) return no("Use o mesmo número (pelo menos 1) de peças brancas e pretas.");
+      const errs = N.check(cfg); if (errs.length) return no(errs[0]);
+      if (N.stateSpace(rows * cols - removed.size, W.length, B.length) > 400000) return no("Posições demais para a busca exata. Use menos peças ou um tabuleiro menor.");
       const sol = N.solve(cfg, { cap: 400000 });
-      if (sol.status === "limit") return say("bad", "A busca passou do limite; não posso afirmar o resultado. Simplifique a instância.");
-      last = { cfg, sol };
-      res.innerHTML = sol.status === "ok" ? `<b>Tem solução.</b> Mínimo: <b>${sol.min}</b> movimentos. Existem ${fmt(sol.countMin)} sequências mínimas diferentes. (A busca examinou ${fmt(sol.states)} posições.)` : `<b>Não tem solução.</b> A busca exaustiva percorreu todas as ${fmt(sol.reachable)} posições alcançáveis e nenhuma é a meta.`;
-      if (e.prever && (pv === "ok") !== (sol.status === "ok")) return say("bad", "<b>Sua previsão não bateu com o cálculo.</b> Observe a estrutura do tabuleiro e tente de novo (ou mude o desafio).");
-      const err = e.exige ? e.exige({ cfg, sol, mem, base: ini }) : null;
-      if (err) return say("bad", err);
+      if (sol.status === "limit") return no("A busca passou do limite. Simplifique a instância.");
+      const last = { cfg, sol };
+      const right = !(e.prever && (pv === "ok") !== (sol.status === "ok")) && !(e.exige && e.exige({ cfg, sol, mem, base: ini }));
       if (e.guardar) mem[e.guardar] = last;
-      done(`<b>Instância válida.</b> ${T(e.expl, { ...c, last }) || ""}`);
-    };
-    redraw();
-    say("info", e.dica || "Monte a instância e toque em Calcular.");
+      return { c: { ...c, last }, right };
+    });
+    cta.disabled = false;
+    tools(); redraw();
   };
-
   /* ---- visuais especiais ---- */
   function visual(c) {
     if (c.e.visual === "camadas") {
@@ -387,15 +408,29 @@
 
   /* ---------- Fluxo ---------- */
   function show() {
-    onTap = null; onEdge = null; area.onclick = null; area.innerHTML = ""; svg.innerHTML = "";
+    onTap = onEdge = check = null; answered = false; area.onclick = null; area.innerHTML = ""; area.className = "pl-area"; svg.innerHTML = ""; say("", "");
     const e = E[i], c = mk(e);
-    task.innerHTML = `<p class="eyebrow">Etapa ${i + 1} de ${E.length}${e.titulo ? " · " + e.titulo : ""}</p><p class="lic-q">${T(e.texto, c)}</p>`;
-    say("info", "Responda para continuar.");
+    task.innerHTML = e.t === "explica" ? `<h1>${e.titulo}</h1>` : `<p class="lic-q">${T(e.texto, c)}</p>`;
+    root.dataset.tipo = e.t;
     R[e.t](c);
-    sync();
-    if (ok[i]) say("ok", "Etapa já concluída.");
+    fig.hidden = !svg.innerHTML;
+    bar();
   }
-  /* Gancho de teste automatizado (qa/licoes-check.py); não altera o comportamento. */
-  G.licaoTest = { E, mk, R, mem, get i() { return i; }, ok };
-  show();
+  function mount() {
+    document.body.classList.remove("pl-ended");
+    root.innerHTML = main;
+    [svg, area, fb, task, cta, fig] = ["#bsvg", "#area", "#fb", "#ctask", "#lic-next", "#fig"].map((s) => $(s));
+    svg.addEventListener("click", (ev) => {
+      const ed = ev.target.closest("[data-edge]");
+      if (ed && onEdge) return onEdge(ed.dataset.edge);
+      const id = tapOf(ev);
+      if (id && onTap) onTap(id);
+    });
+    svg.addEventListener("keydown", (ev) => { if (ev.key === "Enter" || ev.key === " ") { const id = tapOf(ev); if (id && onTap) { ev.preventDefault(); onTap(id); } } });
+    cta.addEventListener("click", act);
+    show();
+  }
+  /* Gancho de teste automatizado; não altera o comportamento. */
+  G.licaoTest = { E, mk, mem, score, ok, get i() { return i; } };
+  mount();
 })(window.Graphos);
