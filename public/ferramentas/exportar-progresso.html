@@ -1,0 +1,44 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exportar progresso do Graphos</title>
+  <style>
+    body { font-family: system-ui, sans-serif; background: #161d28; color: #f4f6fa; margin: 0; padding: 32px 20px; line-height: 1.5; }
+    main { max-width: 560px; margin: 0 auto; display: grid; gap: 14px; }
+    button { padding: 12px 20px; background: #e12ca9; color: #fff; border: 0; border-radius: 999px; font-weight: 600; font-size: 1rem; cursor: pointer; }
+    p { margin: 0; color: #9eaabd; } #estado { color: #f4f6fa; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Exportar progresso do Graphos</h1>
+    <p>Esta página guarda em um arquivo o progresso salvo <strong>neste navegador</strong> no site antigo do Graphos (trilha, fases e projeto do laboratório). Depois, na nova versão, abra Perfil → Meu Espaço → Importar progresso e escolha o arquivo.</p>
+    <p>Para funcionar, esta página precisa ser aberta no mesmo endereço do site antigo (por exemplo, enviada para o mesmo site do Netlify). Nada é enviado para a internet: o arquivo é gerado e baixado no seu aparelho.</p>
+    <button type="button" id="baixar">Baixar progresso</button>
+    <p id="estado" role="status"></p>
+  </main>
+  <script>
+    /* Mesmo formato lido por js/nucleo/importacao.js da nova versão. */
+    var CHAVES = ["graphos.jornada", "graphos.trilha", "graphos.projeto"];
+    function gerar() {
+      var dados = {};
+      CHAVES.forEach(function (k) { var t = null; try { t = localStorage.getItem(k); } catch (e) {} if (t !== null) dados[k] = t; });
+      return JSON.stringify({ app: "graphos", formato: 1, exportadoEm: Date.now(), dados: dados }, null, 2);
+    }
+    document.getElementById("baixar").addEventListener("click", function () {
+      var texto = gerar(), est = document.getElementById("estado");
+      if (!JSON.parse(texto).dados["graphos.jornada"] && !JSON.parse(texto).dados["graphos.trilha"]) {
+        est.textContent = "Nenhum progresso encontrado neste navegador e neste endereço.";
+        return;
+      }
+      var a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([texto], { type: "application/json" }));
+      a.download = "graphos-progresso.json";
+      a.click();
+      est.textContent = "Arquivo gerado: graphos-progresso.json";
+    });
+  </script>
+</body>
+</html>

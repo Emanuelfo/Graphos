@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#161d28">
+  <meta name="description" content="Graphos / aplicações: como a teoria dos grafos descreve redes de transporte, redes de computadores e redes sociais. Compare trajetos, encontre pontos de falha e escolha caminhos.">
+  <title>Aplicações · Graphos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/componentes.css">
+  <link rel="stylesheet" href="../../css/legado/style.css">
+  <link rel="stylesheet" href="../../css/legado/trilha.css">
+  <link rel="stylesheet" href="../../css/legado/jornada.css">
+  <link rel="stylesheet" href="../../css/legado/responsive.css">
+  <link rel="stylesheet" href="../../css/legado/graphos-ui.css">
+  <link rel="stylesheet" href="../../css/legado/resolver.css">
+  <link rel="stylesheet" href="../../css/legado-identidade.css">
+</head>
+<body class="trail" data-page="redes" data-raiz="../../" data-aba="home">
+  <main class="wrap" id="conteudo">
+      <header class="shead">
+        <div>
+          <p class="eyebrow">Área 01 · Trilha · Mundo 5</p>
+          <h1>Aplicações</h1>
+          <p>
+            Os mesmos vértices, arestas e caminhos aparecem em mapas de metrô,
+            em redes de computadores e em redes sociais. Compare, teste e
+            descubra o que a matemática mostra nesses casos.
+          </p>
+        </div>
+      </header>
+
+      <div class="work">
+        <div class="viz one">
+          <section
+            class="ctask"
+            id="ctask"
+            aria-label="Objetivo e tarefa da aplicação atual"
+          ></section>
+          <section class="card">
+            <div class="ph">
+              <h2 id="rede-title">Rede</h2>
+              <span class="mut" id="bcap"></span>
+            </div>
+            <div class="cv">
+              <svg
+                id="bsvg"
+                class="v"
+                role="group"
+                aria-label="Rede interativa"
+              ></svg>
+              <div class="zb">
+                <button type="button" data-zoom="in" aria-label="Aproximar">
+                  +</button
+                ><button type="button" data-zoom="out" aria-label="Afastar">
+                  −</button
+                ><button
+                  type="button"
+                  data-zoom="fit"
+                  aria-label="Ajustar à tela"
+                >
+                  ⤢
+                </button>
+              </div>
+            </div>
+            <div class="tools">
+              <span class="tool-note" id="legenda"></span>
+              <span class="sp"></span>
+              <button type="button" class="sm" id="limpar">Limpar</button>
+            </div>
+            <p class="fb info" id="fb" role="status" aria-live="polite"></p>
+          </section>
+        </div>
+        <aside class="panel" aria-label="Aplicações">
+          <h4>Três redes, um mesmo objeto matemático</h4>
+          <ol class="concepts" id="concepts"></ol>
+          <p class="gl">
+            <b>Por que isto é Teoria dos Grafos</b>Em cada exemplo, os
+            <i>vértices</i> são os elementos do sistema (estações, roteadores,
+            pessoas) e as <i>arestas</i> são as ligações diretas entre eles.
+            Perguntas sobre o sistema viram perguntas sobre o grafo: existe
+            caminho? qual é o mais curto? o que acontece se um vértice sair?
+          </p>
+        </aside>
+      </div>
+      <nav class="pager" id="pager" aria-label="Navegar entre módulos"></nav>
+    </main>
+  <script defer src="../../js/icones.js"></script>
+  <script defer src="../../js/dados/modulos.js"></script>
+  <script defer src="../../js/componentes.js"></script>
+  <script defer src="../../js/ui/icones-legado.js"></script>
+  <script defer src="../../js/dados/jornada.js"></script>
+  <script defer src="../../js/nucleo/base.js"></script>
+  <script defer src="../../js/nucleo/jornada.js"></script>
+  <script defer src="../../js/nucleo/regras.js"></script>
+  <script defer src="../../js/nucleo/grafo.js"></script>
+  <script defer src="../../js/nucleo/analise.js"></script>
+  <script defer src="../../js/nucleo/solucao.js"></script>
+  <script defer src="../../js/nucleo/guarini.js"></script>
+  <script defer src="../../js/nucleo/jogo.js"></script>
+  <script defer src="../../js/nucleo/metas.js"></script>
+  <script defer src="../../js/nucleo/combinatoria.js"></script>
+  <script defer src="../../js/dados/exemplos.js"></script>
+  <script defer src="../../js/dados/caminhos-niveis.js"></script>
+  <script defer src="../../js/dados/troca-presets.js"></script>
+  <script defer src="../../js/dados/licoes.js"></script>
+  <script defer src="../../js/ui/shell.js"></script>
+  <script defer src="../../js/ui/jogo-ui.js"></script>
+  <script defer src="../../js/ui/fase.js"></script>
+  <script defer src="../../js/ui/resolver.js"></script>
+  <script defer src="../../js/ui/atividades/redes.js"></script>
+</body>
+</html>

@@ -1,0 +1,119 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#161d28">
+  <meta name="description" content="Graphos / trilha 03: troque de lugar os cavalos brancos e pretos e entenda por que o mínimo é o que é.">
+  <title>Troca de cavalos · Graphos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/componentes.css">
+  <link rel="stylesheet" href="../../css/legado/style.css">
+  <link rel="stylesheet" href="../../css/legado/trilha.css">
+  <link rel="stylesheet" href="../../css/legado/jornada.css">
+  <link rel="stylesheet" href="../../css/legado/responsive.css">
+  <link rel="stylesheet" href="../../css/legado/graphos-ui.css">
+  <link rel="stylesheet" href="../../css/legado/resolver.css">
+  <link rel="stylesheet" href="../../css/legado-identidade.css">
+</head>
+<body class="trail" data-page="troca" data-raiz="../../" data-aba="home">
+  <main class="wrap" id="conteudo">
+      <header class="shead">
+        <div>
+          <h1>Troca de cavalos</h1>
+          <p>
+            Os brancos devem ocupar as casas iniciais dos pretos, e os pretos as
+            dos brancos, sem capturas. Qual é o menor número de movimentos?
+          </p>
+        </div>
+      </header>
+      <div class="work">
+        <div class="viz one">
+          <section class="card">
+            <div class="ph">
+              <h2>Tabuleiro</h2>
+              <span class="mut" id="bcap"></span>
+            </div>
+            <div class="cv">
+              <svg
+                id="bsvg"
+                class="v"
+                role="group"
+                aria-label="Tabuleiro da troca de cavalos"
+              ></svg>
+              <div class="zb">
+                <button type="button" data-zoom="in" aria-label="Aproximar">
+                  +</button
+                ><button type="button" data-zoom="out" aria-label="Afastar">
+                  −</button
+                ><button
+                  type="button"
+                  data-zoom="fit"
+                  aria-label="Ajustar à tela"
+                >
+                  ⤢
+                </button>
+              </div>
+            </div>
+            <div class="tools">
+              <div class="seg" id="view" aria-label="Representação">
+                <button type="button" data-view="board" aria-pressed="true">
+                  Tabuleiro</button
+                ><button type="button" data-view="graph" aria-pressed="false">
+                  Grafo
+                </button>
+              </div>
+              <span class="sp"></span>
+              <button type="button" class="sm" id="undo">Desfazer</button>
+              <button type="button" class="sm" id="restart">Reiniciar</button>
+            </div>
+            <dl class="kv kv3" id="score"></dl>
+            <p class="fb info" id="fb" role="status" aria-live="polite"></p>
+          </section>
+        </div>
+        <aside class="panel" aria-label="Etapas da troca">
+          <div class="seg" id="steps" aria-label="Etapas">
+            <button type="button" data-step="1" aria-pressed="true">
+              1 Regras</button
+            ><button type="button" data-step="2" aria-pressed="false">
+              2 Investigar</button
+            ><button type="button" data-step="3" aria-pressed="false">
+              3 Matemática</button
+            ><button type="button" data-step="4" aria-pressed="false">
+              4 Irregulares
+            </button>
+          </div>
+          <div id="pstep"></div>
+        </aside>
+      </div>
+      <nav class="pager" id="pager" aria-label="Navegar entre módulos"></nav>
+    </main>
+  <script defer src="../../js/icones.js"></script>
+  <script defer src="../../js/dados/modulos.js"></script>
+  <script defer src="../../js/componentes.js"></script>
+  <script defer src="../../js/ui/icones-legado.js"></script>
+  <script defer src="../../js/dados/jornada.js"></script>
+  <script defer src="../../js/nucleo/base.js"></script>
+  <script defer src="../../js/nucleo/jornada.js"></script>
+  <script defer src="../../js/nucleo/regras.js"></script>
+  <script defer src="../../js/nucleo/grafo.js"></script>
+  <script defer src="../../js/nucleo/analise.js"></script>
+  <script defer src="../../js/nucleo/solucao.js"></script>
+  <script defer src="../../js/nucleo/guarini.js"></script>
+  <script defer src="../../js/nucleo/jogo.js"></script>
+  <script defer src="../../js/nucleo/metas.js"></script>
+  <script defer src="../../js/nucleo/combinatoria.js"></script>
+  <script defer src="../../js/dados/exemplos.js"></script>
+  <script defer src="../../js/dados/caminhos-niveis.js"></script>
+  <script defer src="../../js/dados/troca-presets.js"></script>
+  <script defer src="../../js/dados/licoes.js"></script>
+  <script defer src="../../js/ui/shell.js"></script>
+  <script defer src="../../js/ui/jogo-ui.js"></script>
+  <script defer src="../../js/ui/fase.js"></script>
+  <script defer src="../../js/ui/resolver.js"></script>
+  <script defer src="../../js/ui/atividades/troca.js"></script>
+</body>
+</html>

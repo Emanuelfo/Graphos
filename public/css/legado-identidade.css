@@ -1,0 +1,24 @@
+/* Identidade do Graphos nas atividades herdadas do site antigo.
+   As folhas em css/legado/ são do site antigo e usam variáveis (--bg, --ac...). Aqui elas recebem as cores da identidade
+   atual (azul-escuro e rosa) e a fonte do projeto; só o tema escuro existe nesta versão. Carregar por último. */
+:root, :root[data-theme="dark"], :root[data-theme="light"] {
+  --bg: #161d28; --surface: #1f2836; --cv: #1a2230; --ink: #f4f6fa; --mut: #9eaabd;
+  --line: #2e3b52; --line2: #44546f; --tint: #202a3a;
+  --ac: #e12ca9; --ac2: #c0228f; --onac: #ffffff;
+  --rose: #3a2142; --rose-ink: #f26ac8;
+  --pur: #a78bfa; --pur2: #7c5fd6; --warn: #f28b7d;
+  --lt: #273248; --dk: #1b2433;
+  --board-label: #f4f6fa; --piece-light: #f4f6fa; --piece-dark: #0f141c; --piece-outline: #9eaabd; --piece-depth: #9eaabd;
+  --ok: #5fd38d; --ok-ink: #bdf0d7; --ok-bg: #12302a;
+  --bad: #ff6b7a; --bad-ink: #ffd2d6; --bad-bg: #36181d;
+  --info: #a78bfa; --info-bg: #241d3b;
+  --display: Outfit, "Segoe UI", system-ui, sans-serif; --body: Outfit, "Segoe UI", system-ui, sans-serif;
+  --g-side: 0px; --g-rail: 340px;
+  color-scheme: dark;
+}
+body { background: var(--bg); color: var(--ink); font-family: var(--body); padding-left: var(--nav-espaco); }
+main.wrap { max-width: 1120px; margin-inline: auto; padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+@media (min-width: 720px) { main.wrap { padding-bottom: 48px; } }
+/* Durante um desafio a tela fica só com o essencial (a saída é o X da barra superior) */
+body.solve .nav { display: none; }
+body.solve { padding-left: 0; }

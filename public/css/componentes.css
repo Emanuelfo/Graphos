@@ -1,0 +1,154 @@
+/* Componentes compartilhados: navegação, conteúdo, cartões, estado vazio. */
+
+/* ---------- Navegação principal ---------- */
+.nav {
+  position: fixed;
+  z-index: 20;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  padding: 6px;
+  background: var(--rosa);
+  border-radius: var(--raio-pilula);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+}
+.nav__marca { display: none; }
+.nav__lista { display: flex; gap: 2px; }
+.nav__item {
+  display: flex; align-items: center; justify-content: center; gap: 12px;
+  width: 52px; height: 42px;
+  border-radius: var(--raio-pilula);
+  color: #fff;
+  transition: background 0.15s ease;
+}
+.nav__item:hover { background: rgba(255, 255, 255, 0.14); }
+.nav__item[aria-current="page"] { background: rgba(255, 255, 255, 0.26); }
+.nav__item:focus-visible { outline-color: #fff; outline-offset: 0; }
+.icone { flex: none; display: block; }
+
+/* ---------- Conteúdo ---------- */
+.conteudo {
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 24px 20px calc(110px + env(safe-area-inset-bottom, 0px));
+}
+.cabecalho-pagina { display: grid; gap: 6px; margin-bottom: 24px; }
+.cabecalho-pagina p { color: var(--texto-suave); max-width: 60ch; }
+
+/* ---------- Grade e cartões ---------- */
+.grade { display: grid; gap: 14px; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); }
+
+.cartao {
+  display: grid; align-content: start; gap: 10px;
+  padding: 18px;
+  background: var(--superficie);
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-m);
+  transition: border-color 0.15s ease, transform 0.15s ease;
+}
+a.cartao:hover { border-color: var(--rosa); transform: translateY(-2px); }
+.cartao p { color: var(--texto-suave); font-size: 0.95rem; }
+
+.cartao__icone {
+  display: grid; place-items: center;
+  width: 44px; height: 44px;
+  background: var(--rosa); color: #fff;
+  border-radius: 50%;
+}
+
+/* ---------- Estado vazio ---------- */
+.vazio {
+  display: grid; justify-items: center; gap: 8px;
+  padding: 40px 20px;
+  text-align: center;
+  color: var(--texto-suave);
+  border: 1.5px dashed var(--linha);
+  border-radius: var(--raio-m);
+}
+.vazio h2 { color: var(--texto); }
+.vazio p { max-width: 42ch; }
+
+/* ---------- Botão / link de voltar ---------- */
+.voltar {
+  display: inline-flex; align-items: center; gap: 8px;
+  margin-bottom: 16px;
+  color: var(--texto-suave);
+  font-size: 0.95rem;
+}
+.voltar:hover { color: var(--texto); }
+
+/* ---------- Tablet: navegação vertical compacta ---------- */
+@media (min-width: 720px) {
+  .nav {
+    left: 24px; top: 50%; bottom: auto;
+    transform: translateY(-50%);
+    border-radius: 32px;
+  }
+  .nav__lista { flex-direction: column; gap: 4px; }
+  .nav__item { width: 56px; height: 56px; }
+  .conteudo { padding: 40px 32px 48px; }
+}
+
+/* ---------- Desktop: barra lateral com rótulos ---------- */
+@media (min-width: 1100px) {
+  .nav {
+    left: 24px; top: 24px; bottom: 24px;
+    width: 224px;
+    transform: none;
+    display: flex; flex-direction: column; gap: 24px;
+    padding: 20px 12px;
+    border-radius: 32px;
+  }
+  .nav__marca {
+    display: flex; align-items: center; gap: 10px;
+    padding: 0 12px;
+    font-size: 1.4rem; font-weight: 600; color: #fff;
+  }
+  .nav__item { width: 100%; height: 48px; justify-content: flex-start; padding: 0 16px; }
+  .nav__rotulo { font-weight: 500; }
+}
+@media (max-width: 1099px) {
+  .nav__rotulo { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+}
+
+/* ---------- Aviso curto ---------- */
+#msg {
+  position: fixed; z-index: 30; display: none;
+  left: 50%; transform: translateX(-50%);
+  bottom: calc(86px + env(safe-area-inset-bottom, 0px));
+  max-width: min(92vw, 520px); padding: 12px 18px;
+  background: var(--texto); color: var(--fundo);
+  border-radius: var(--raio-m); font-size: 0.92rem; font-weight: 500;
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.4);
+}
+@media (min-width: 720px) { #msg { bottom: 24px; } }
+
+/* ---------- Meu Espaço e Missões ---------- */
+.painel-progresso { margin-bottom: 14px; }
+.resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 4px 0; }
+.resumo div { padding: 12px 14px; background: var(--fundo); border-radius: var(--raio-p); }
+.resumo dt { color: var(--texto-suave); font-size: 0.78rem; }
+.resumo dd { margin: 2px 0 0; font-size: 1.4rem; font-weight: 600; }
+.resumo small { font-size: 0.8rem; color: var(--texto-suave); font-weight: 400; }
+.acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.botao {
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 10px 18px; background: var(--rosa); color: #fff; border: 0;
+  border-radius: var(--raio-pilula); font-weight: 600; cursor: pointer;
+}
+.botao:hover { background: var(--rosa-claro); }
+.botao--sec { background: transparent; border: 1px solid var(--rosa); color: var(--rosa-claro); }
+.botao--sec:hover { background: rgba(225, 44, 169, 0.14); }
+.aviso { padding: 10px 14px; border-radius: var(--raio-p); background: var(--fundo); font-size: 0.92rem; border-left: 4px solid var(--texto-suave); }
+.aviso--ok { border-left-color: #5fd38d; }
+.aviso--erro { border-left-color: #ff6b7a; }
+.mut { color: var(--texto-suave); font-size: 0.9rem; }
+
+.conquistas { display: grid; gap: 10px; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); }
+.conquista { display: flex; gap: 14px; align-items: flex-start; padding: 14px 16px; background: var(--superficie); border: 1px solid var(--linha); border-radius: var(--raio-m); opacity: 0.7; }
+.conquista h2 { font-size: 1rem; }
+.conquista p { color: var(--texto-suave); font-size: 0.88rem; }
+.conquista__icone { flex: none; display: grid; place-items: center; width: 38px; height: 38px; border-radius: 50%; background: var(--superficie-2); color: #5b6a82; }
+.conquista--obtida { opacity: 1; border-color: var(--rosa); }
+.conquista--obtida .conquista__icone { background: var(--rosa); color: #fff; }

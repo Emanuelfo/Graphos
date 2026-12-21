@@ -1,0 +1,125 @@
+<!DOCTYPE html>
+<html lang="pt-BR" data-theme="dark">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#161d28">
+  <meta name="description" content="Graphos / trilha 05: quantas disposições iniciais existem no Xadrez de Fischer? Conte e confira por enumeração.">
+  <title>Combinatória · Graphos</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600&display=swap">
+  <link rel="stylesheet" href="../../css/base.css">
+  <link rel="stylesheet" href="../../css/componentes.css">
+  <link rel="stylesheet" href="../../css/legado/style.css">
+  <link rel="stylesheet" href="../../css/legado/trilha.css">
+  <link rel="stylesheet" href="../../css/legado/jornada.css">
+  <link rel="stylesheet" href="../../css/legado/responsive.css">
+  <link rel="stylesheet" href="../../css/legado/graphos-ui.css">
+  <link rel="stylesheet" href="../../css/legado/resolver.css">
+  <link rel="stylesheet" href="../../css/legado-identidade.css">
+</head>
+<body class="trail" data-page="combinatoria" data-raiz="../../" data-aba="home">
+  <main class="wrap" id="conteudo">
+      <header class="shead">
+        <div>
+          <h1>Combinatória</h1>
+          <p>
+            No Xadrez de Fischer (Xadrez 960) a primeira fileira é sorteada,
+            com regras. Quantas disposições existem? Descubra contando e depois
+            confira enumerando.
+          </p>
+        </div>
+      </header>
+      <div class="work">
+        <div class="viz one">
+          <section class="card">
+            <div class="ph">
+              <h2>Primeira fileira</h2>
+              <span class="mut" id="step-count"></span>
+            </div>
+            <div class="cv cv-rank">
+              <svg
+                id="rank"
+                class="rank"
+                viewBox="0 0 640 84"
+                role="group"
+                aria-label="Casas da primeira fileira, de a1 a h1"
+              ></svg>
+            </div>
+            <p class="step-help" id="step-help"></p>
+            <div class="formula" id="formula" aria-label="Escolhas por passo"></div>
+            <div class="tools">
+              <button type="button" class="sm" id="undo">Desfazer</button>
+              <button type="button" class="sm" id="restart">Recomeçar</button>
+              <span class="sp"></span>
+              <button type="button" class="sm" id="random">Sortear</button>
+              <label class="inline"
+                >Nº
+                <input id="num" type="number" min="0" max="959" inputmode="numeric" aria-label="Número da disposição, de 0 a 959" /></label
+              ><button type="button" class="sm" id="show-num">Mostrar</button>
+            </div>
+            <p class="fb info" id="fb" role="status" aria-live="polite"></p>
+            <p id="pos-number"></p>
+          </section>
+        </div>
+        <aside class="panel" aria-label="Contagem">
+          <h4>As regras</h4>
+          <p>
+            Brancas e pretas usam a mesma disposição, espelhada. Peões ficam
+            onde sempre ficam. Na primeira fileira:
+          </p>
+          <p>
+            • os dois bispos ficam em casas de cores opostas;<br />• o rei fica
+            entre as duas torres.
+          </p>
+          <p class="mut">
+            Peças do mesmo tipo são iguais: trocar as duas torres de lugar não
+            gera uma disposição nova.
+          </p>
+          <h4>Contar sem listar</h4>
+          <div id="count-chain"></div>
+          <h4>Conferir listando</h4>
+          <p class="mut">
+            O navegador vai gerar todos os arranjos possíveis e testar cada
+            regra, uma por uma.
+          </p>
+          <div class="row">
+            <button type="button" class="p sm" id="enum">Enumerar tudo</button>
+          </div>
+          <div id="enum-out"></div>
+          <p class="gl">
+            <b>Princípio multiplicativo</b>Se uma escolha pode ser feita de
+            <i>a</i> maneiras e, para cada uma, a seguinte de <i>b</i> maneiras,
+            o total é <i>a × b</i>. Assim se conta sem listar.
+          </p>
+        </aside>
+      </div>
+      <nav class="pager" id="pager" aria-label="Navegar entre módulos"></nav>
+    </main>
+  <script defer src="../../js/icones.js"></script>
+  <script defer src="../../js/dados/modulos.js"></script>
+  <script defer src="../../js/componentes.js"></script>
+  <script defer src="../../js/ui/icones-legado.js"></script>
+  <script defer src="../../js/dados/jornada.js"></script>
+  <script defer src="../../js/nucleo/base.js"></script>
+  <script defer src="../../js/nucleo/jornada.js"></script>
+  <script defer src="../../js/nucleo/regras.js"></script>
+  <script defer src="../../js/nucleo/grafo.js"></script>
+  <script defer src="../../js/nucleo/analise.js"></script>
+  <script defer src="../../js/nucleo/solucao.js"></script>
+  <script defer src="../../js/nucleo/guarini.js"></script>
+  <script defer src="../../js/nucleo/jogo.js"></script>
+  <script defer src="../../js/nucleo/metas.js"></script>
+  <script defer src="../../js/nucleo/combinatoria.js"></script>
+  <script defer src="../../js/dados/exemplos.js"></script>
+  <script defer src="../../js/dados/caminhos-niveis.js"></script>
+  <script defer src="../../js/dados/troca-presets.js"></script>
+  <script defer src="../../js/dados/licoes.js"></script>
+  <script defer src="../../js/ui/shell.js"></script>
+  <script defer src="../../js/ui/jogo-ui.js"></script>
+  <script defer src="../../js/ui/fase.js"></script>
+  <script defer src="../../js/ui/resolver.js"></script>
+  <script defer src="../../js/ui/atividades/combinatoria.js"></script>
+</body>
+</html>

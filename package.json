@@ -1,0 +1,13 @@
+{
+  "name": "graphos",
+  "version": "2.0.0",
+  "private": true,
+  "description": "Graphos: laboratório e trilha de aprendizagem de teoria dos grafos",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node scripts/test.mjs"
+  },
+  "devDependencies": {
+    "jsdom": "^31.3.0"
+  }
+}
