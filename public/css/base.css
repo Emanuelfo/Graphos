@@ -53,3 +53,5 @@ ul { margin: 0; padding: 0; list-style: none; }
 @media (prefers-reduced-motion: reduce) {
   * { animation: none !important; transition: none !important; }
 }
+/* Preferência escolhida em Configurações (js/nucleo/preferencias.js). */
+:root[data-motion="reduce"] * { animation: none !important; transition: none !important; }

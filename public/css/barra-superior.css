@@ -1,0 +1,170 @@
+/* Barra superior de indicadores (Ofensiva | GCoins | Mais). Desenho dos ícones: js/ui/barra-superior.js.
+   Sem cartões nem fundos decorados: ícone + número, na mesma linguagem chapada com sombra dura da trilha.
+   Cores chapadas derivadas do tema do Graphos; nenhuma cópia de paleta de terceiros. */
+:root {
+  --barra-miolo: 52px;
+  --barra-altura: calc(var(--barra-miolo) + env(safe-area-inset-top, 0px));
+  --chama: #ff9a2e;
+  --ouro: #ffc93c;
+  --apagado: #8493ad;
+}
+
+/* O conteúdo começa abaixo da barra (a barra é fixa e tem a cor do fundo). */
+body { padding-top: var(--barra-altura); }
+
+.barra {
+  --chama-corpo: #ff8a1f; --chama-lado: #c2410c; --chama-miolo: #ffd23f;
+  --ouro-face: #ffd34d; --ouro-aro: #f5a30f; --ouro-lado: #b5700a; --ouro-marca: #c27a08; --ouro-relevo: #ffeaa6;
+  position: fixed; z-index: 25;
+  top: 0; left: var(--nav-espaco); right: 0;
+  height: var(--barra-altura);
+  padding-top: env(safe-area-inset-top, 0px);
+  background: var(--fundo);
+}
+
+/* Celular: Ofensiva à esquerda, GCoins ao centro, Mais à direita (3 colunas), alinhados ao conteúdo. */
+.barra__interno {
+  height: var(--barra-miolo);
+  max-width: 1040px; margin: 0 auto; padding: 0 20px;
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center;
+}
+.barra__item {
+  display: inline-flex; align-items: center; gap: 7px;
+  min-width: 44px; min-height: 44px; padding: 0 10px;
+  background: none; border: 0; border-radius: var(--raio-p);
+  font-weight: 600; font-size: 1.1rem; line-height: 1; font-variant-numeric: tabular-nums;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color .15s ease, transform .1s ease;
+}
+.barra__item:hover { background: rgba(255, 255, 255, .06); }
+.barra__item[aria-expanded="true"] { background: rgba(255, 255, 255, .09); }
+.barra__item:active { transform: scale(.95); }
+.barra__item:focus-visible { outline-offset: 0; }
+.barra__icone { display: block; width: 30px; height: 30px; flex: none; }
+.barra__icone svg { display: block; width: 100%; height: 100%; overflow: visible; }
+
+.barra__item--ofensiva { justify-self: start; margin-left: -10px; color: var(--chama); }
+.barra__item--gcoins { justify-self: center; color: var(--ouro); }
+.barra__item--mais { justify-self: end; margin-right: -5px; padding: 0 5px; }
+
+/* Ofensiva sem estudo hoje: chama apagada, na mesma paleta das casas bloqueadas da trilha. */
+.barra__item--apagada, .painel-barra--apagada .painel__topo { --chama-corpo: #4b5a76; --chama-lado: #28324a; --chama-miolo: #6a7a98; color: var(--apagado); }
+
+.barra__circulo {
+  display: grid; place-items: center; width: 34px; height: 34px;
+  color: var(--texto-suave); border: 2px solid var(--linha); border-radius: 50%;
+  transition: border-color .15s ease, color .15s ease;
+}
+.barra__circulo svg { width: 20px; height: 20px; fill: currentColor; }
+.barra__item--mais:hover .barra__circulo, .barra__item--mais[aria-expanded="true"] .barra__circulo { color: var(--texto); border-color: var(--texto-suave); }
+
+/* ---------- Painéis ---------- */
+.barra__veu {
+  position: fixed; z-index: 24; inset: var(--barra-altura) 0 0 var(--nav-espaco);
+  background: rgba(8, 12, 18, .6);
+}
+.barra__veu[hidden], .painel-barra[hidden] { display: none; }
+
+.painel-barra {
+  position: absolute; z-index: 26;
+  top: calc(var(--barra-altura) + 2px); left: 12px; right: 12px;
+  max-height: calc(100dvh - var(--barra-altura) - 112px - env(safe-area-inset-bottom, 0px));
+  overflow-y: auto; overscroll-behavior: contain;
+  padding: 18px;
+  display: grid; gap: 14px; align-content: start;
+  background: var(--superficie);
+  border: 1px solid var(--linha); border-radius: var(--raio-m);
+  box-shadow: 0 4px 0 rgba(0, 0, 0, .35);
+  animation: painel-entra .14s ease-out;
+}
+.painel-barra:focus { outline: none; }
+.painel-barra:focus-visible { outline: 3px solid var(--rosa-claro); outline-offset: 2px; }
+@keyframes painel-entra { from { opacity: 0; transform: translateY(-6px); } to { opacity: 1; transform: none; } }
+
+.painel__topo { display: flex; align-items: center; gap: 14px; --chama-corpo: #ff8a1f; --chama-lado: #c2410c; --chama-miolo: #ffd23f; }
+.painel__icone { display: block; width: 56px; height: 56px; flex: none; }
+.painel__icone svg { display: block; width: 100%; height: 100%; overflow: visible; }
+.painel__numero { font-size: 1.75rem; font-weight: 600; line-height: 1.1; font-variant-numeric: tabular-nums; }
+.painel-barra--ofensiva .painel__numero { color: var(--chama); }
+.painel-barra--apagada .painel__numero { color: var(--apagado); }
+.painel-barra--gcoins .painel__numero { color: var(--ouro); }
+.painel__sub { color: var(--texto-suave); font-size: .95rem; }
+.painel__texto { font-size: .95rem; line-height: 1.45; }
+.painel__titulo { font-size: 1rem; margin-bottom: 8px; }
+.painel__vazio { color: var(--texto-suave); font-size: .92rem; line-height: 1.45; padding: 14px 0 2px; border-top: 1px solid var(--linha); }
+
+/* Calendário do histórico de estudo */
+.cal { display: grid; gap: 6px; padding-top: 14px; border-top: 1px solid var(--linha); }
+.cal__nav { display: flex; align-items: center; justify-content: space-between; }
+.cal__titulo { font-size: 1rem; }
+.cal__titulo::first-letter { text-transform: uppercase; }
+.cal__seta {
+  display: grid; place-items: center; width: 44px; height: 44px; margin: -6px;
+  background: none; border: 0; border-radius: 50%; color: var(--texto);
+}
+.cal__seta:hover:not(:disabled) { background: rgba(255, 255, 255, .07); }
+.cal__seta:disabled { color: var(--linha); cursor: default; }
+.cal__semana, .cal__grade { display: grid; grid-template-columns: repeat(7, 1fr); row-gap: 4px; justify-items: center; }
+.cal__semana span { font-size: .78rem; color: var(--texto-suave); }
+.cal__dia {
+  display: grid; place-items: center; width: 34px; height: 34px;
+  border-radius: 50%; font-size: .9rem; font-variant-numeric: tabular-nums; color: var(--texto-suave);
+}
+.cal__dia--estudou { background: var(--chama); color: #3a1c00; font-weight: 600; box-shadow: 0 2px 0 #c2410c; }
+.cal__dia--hoje { box-shadow: inset 0 0 0 2px var(--rosa-claro); color: var(--texto); }
+.cal__dia--estudou.cal__dia--hoje { color: #3a1c00; box-shadow: 0 2px 0 #c2410c, 0 0 0 2px var(--fundo), 0 0 0 4px var(--rosa-claro); }
+.cal__dia--futuro { opacity: .4; }
+
+.painel__stats { display: grid; grid-template-columns: 1fr 1fr; margin: 0; padding-top: 14px; border-top: 1px solid var(--linha); }
+.painel__stats div + div { padding-left: 16px; border-left: 1px solid var(--linha); }
+.painel__stats dt { color: var(--texto-suave); font-size: .85rem; }
+.painel__stats dd { margin: 2px 0 0; font-size: 1.15rem; font-weight: 600; }
+
+/* Extrato de GCoins e loja */
+.extrato { max-height: 240px; overflow-y: auto; margin: 0; }
+.extrato__linha { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 0; border-top: 1px solid var(--linha); }
+.extrato__motivo { font-size: .95rem; line-height: 1.3; }
+.extrato__data { color: var(--texto-suave); font-size: .8rem; }
+.extrato__valor { font-weight: 600; font-variant-numeric: tabular-nums; flex: none; }
+.extrato__valor--credito { color: var(--ouro); }
+.extrato__valor--debito { color: var(--texto-suave); }
+.loja {
+  display: flex; align-items: center; gap: 12px; min-height: 52px; padding: 0 14px;
+  border: 1.5px dashed var(--linha); border-radius: var(--raio-p); color: var(--texto-suave);
+}
+.loja__icone { display: grid; place-items: center; }
+.loja__nome { flex: 1; font-weight: 500; }
+.loja__selo { padding: 2px 10px; background: var(--fundo); border-radius: var(--raio-pilula); font-size: .78rem; font-weight: 600; color: var(--texto); }
+
+/* Menu Mais */
+.painel-barra--menu { padding: 8px; gap: 0; }
+.menu__item {
+  display: flex; align-items: center; gap: 14px; min-height: 52px; padding: 0 12px;
+  border-radius: var(--raio-p); font-weight: 500;
+}
+button.menu__item { width: 100%; background: none; border: 0; color: inherit; font: inherit; text-align: left; }
+.menu__separador { margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--linha); }
+.menu__item--inativo { color: var(--texto-suave); cursor: default; }
+.menu__item--inativo:hover { background: none; }
+.menu__selo { margin-left: auto; padding: 2px 10px; background: var(--fundo); border-radius: var(--raio-pilula); font-size: .78rem; font-weight: 600; color: var(--texto); }
+.menu__item:hover { background: rgba(255, 255, 255, .06); }
+.menu__item:focus-visible { outline-offset: -3px; }
+.menu__icone { display: grid; place-items: center; width: 36px; height: 36px; flex: none; background: var(--superficie-2); border-radius: 50%; color: var(--rosa-claro); }
+
+/* ---------- Tablet e desktop: indicadores agrupados à direita da coluna de conteúdo ---------- */
+@media (min-width: 720px) {
+  .barra__interno { display: flex; justify-content: flex-end; gap: 10px; padding: 0 32px; }
+  .barra__item--ofensiva { margin-left: 0; }
+  .barra__veu { background: transparent; }
+  .painel-barra {
+    left: auto; width: 360px;
+    right: max(32px, calc((100% - 1040px) / 2 + 32px));
+    max-height: calc(100dvh - var(--barra-altura) - 24px);
+  }
+  .painel-barra--menu { width: 300px; }
+}
+
+/* Celular deitado ou janela muito baixa: barra mais enxuta */
+@media (max-height: 520px) { :root { --barra-miolo: 46px; } }
+
+@media (prefers-reduced-motion: reduce) { .painel-barra { animation: none; } }

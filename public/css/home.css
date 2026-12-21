@@ -1,10 +1,10 @@
 /* Home: trilha de aprendizagem construída como um grafo (8 seções, 54 fases). */
 :root { --irregular: #a78bfa; --irregular-fundo: rgba(167, 139, 250, 0.12); }
 
-.conteudo--trilha { padding-top: 0; }
+.conteudo--trilha { padding-top: 0; overflow-x: clip; } /* clip (não hidden): mantém o cabeçalho sticky e impede que a trilha alargue a janela no celular */
 
 .trilha-cabecalho {
-  position: sticky; top: 0; z-index: 10;
+  position: sticky; top: var(--barra-altura, 0px); z-index: 10;
   display: flex; align-items: flex-end; justify-content: space-between; gap: 16px;
   padding: 18px 0 12px;
   background: var(--fundo);

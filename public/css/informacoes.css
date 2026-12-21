@@ -1,0 +1,27 @@
+/* Páginas de texto e opções: Configurações e Ajuda. */
+.info { display: grid; gap: 14px; max-width: 720px; }
+.info .cartao h2 { font-size: 1.1rem; }
+.info .cartao p, .info .cartao li { color: var(--texto-suave); font-size: 0.95rem; line-height: 1.5; }
+.info .cartao li { margin-left: 1.1em; list-style: disc; }
+.info .cartao strong { color: var(--texto); font-weight: 600; }
+.info__tabela { width: 100%; border-collapse: collapse; font-size: 0.95rem; }
+.info__tabela th, .info__tabela td { padding: 8px 0; border-top: 1px solid var(--linha); text-align: left; }
+.info__tabela th { color: var(--texto-suave); font-weight: 400; }
+.info__tabela td:last-child { text-align: right; font-weight: 600; color: var(--ouro, #ffc93c); font-variant-numeric: tabular-nums; }
+
+/* Opção com interruptor */
+.opcao { display: flex; align-items: center; justify-content: space-between; gap: 16px; }
+.opcao__texto { display: grid; gap: 4px; }
+.opcao__texto h2 { font-size: 1.05rem; }
+.interruptor {
+  position: relative; flex: none; width: 52px; height: 32px; padding: 0;
+  background: var(--linha); border: 0; border-radius: 16px; transition: background-color 0.15s ease;
+}
+.interruptor::after {
+  content: ""; position: absolute; top: 4px; left: 4px; width: 24px; height: 24px;
+  background: #fff; border-radius: 50%; box-shadow: 0 2px 0 rgba(0, 0, 0, 0.3); transition: transform 0.15s ease;
+}
+.interruptor[aria-checked="true"] { background: var(--rosa); }
+.interruptor[aria-checked="true"]::after { transform: translateX(20px); }
+/* Área de toque de 44 px sem aumentar o desenho */
+.interruptor::before { content: ""; position: absolute; inset: -6px -4px; }

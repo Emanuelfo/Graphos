@@ -103,7 +103,7 @@
   }
 
   /* ---------- Motor ---------- */
-  /* io: { read(key) -> string|null, write(key, text) -> boolean, emit(detail), free: boolean, now() } */
+  /* io: { read(key) -> string|null, write(key, text) -> boolean, emit(detail), free: boolean, now(), activity() (opcional) } */
   function create(io) {
     let s = blank(),
       persistent = true;
@@ -193,6 +193,7 @@
         if (changed) {
           events.push(...awardAchievements());
           save();
+          if (io.activity) io.activity(); /* dia de estudo para a ofensiva (js/nucleo/atividade.js) */
           emit(events);
         }
         return events;
@@ -304,6 +305,7 @@
     const doc = root.document;
     G.jornada = create({
       free,
+      activity: () => { try { if (G.atividade) G.atividade.registrar(); } catch (e) { /* ignore */ } },
       read: (k) => { try { return localStorage.getItem(k); } catch (e) { return null; } },
       write: (k, v) => {
         try {
