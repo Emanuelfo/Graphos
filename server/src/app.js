@@ -11,7 +11,7 @@ export function criarApp({ config, db, limiteApi = 600 }) {
   app.use(helmet(), identificar);
   /* Sem banco: usado pelo Render para saber se o processo está vivo. */
   app.get("/health", (req, res) => res.send("ok"));
-  app.use("/api", origemECsrf(config.origens), limitar({ db, segredo: config.limiteSegredo, escopo: "api", max: limiteApi, janelaMs: 60000 }), express.json({ limit: "256kb" }));
+  app.use("/api", origemECsrf(config.origens, !config.producao), limitar({ db, segredo: config.limiteSegredo, escopo: "api", max: limiteApi, janelaMs: 60000 }), express.json({ limit: "256kb" }));
   app.get("/api/saude", async (req, res) => {
     await db.query("SELECT 1");
     res.json({ ok: true, agora: new Date().toISOString() });

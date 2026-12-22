@@ -13,7 +13,11 @@ import { criarApp } from "../src/app.js";
 const url = process.env.TEST_DATABASE_URL;
 assert.ok(url && new URL(url).pathname.includes("test"), "defina TEST_DATABASE_URL para um banco de teste");
 const site = "https://graphosweb.vercel.app";
-const config = carregar({ DATABASE_URL: url, LIMIT_SECRET: "x".repeat(40), CORS_ORIGINS: site });
+const config = carregar({
+  DATABASE_URL: url,
+  JWT_SECRET: "x".repeat(40),
+  VERCEL_PROJECT_PRODUCTION_URL: new URL(site).host,
+});
 const db = conectar(config.banco), M = modelos(db);
 let servidor, base;
 before(async () => {
@@ -88,6 +92,7 @@ test("limite por IP, com Retry-After", async () => {
   assert.ok((await pedir("/api/saude", {}, "10.0.0.9")).headers.get("retry-after"));
 });
 test("produção recusa configuração incompleta", () => {
-  assert.throws(() => carregar({ NODE_ENV: "production", DATABASE_URL: url, LIMIT_SECRET: "x".repeat(40) }), /DATABASE_SSL_CA.*CORS_ORIGINS/);
-  assert.throws(() => carregar({ DATABASE_URL: url, LIMIT_SECRET: "curto" }), /LIMIT_SECRET/);
+  assert.throws(() => carregar({ NODE_ENV: "production", DATABASE_URL: url }), /JWT_SECRET/);
+  assert.throws(() => carregar({ DATABASE_URL: url, JWT_SECRET: "curto" }), /JWT_SECRET/);
+  assert.deepEqual(carregar({ NODE_ENV: "production", DATABASE_URL: url, JWT_SECRET: "x".repeat(40) }).banco.ssl, { rejectUnauthorized: true });
 });

@@ -7,7 +7,7 @@ const handlers = [
 ];
 
 test("entrypoints ESM encaminham para o handler ESM", async () => {
-  const nomes = ["DATABASE_URL", "DATABASE_SSL_CA", "LIMIT_SECRET", "CORS_ORIGINS", "VERCEL"];
+  const nomes = ["DATABASE_URL", "JWT_SECRET", "VERCEL", "VERCEL_URL", "VERCEL_PROJECT_PRODUCTION_URL"];
   const anteriores = new Map(nomes.map((nome) => [nome, process.env[nome]]));
   const erros = [];
   const erroOriginal = console.error;

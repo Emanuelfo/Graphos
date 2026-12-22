@@ -7,13 +7,22 @@ export function identificar(req, res, next) {
   next();
 }
 
-/* CORS por lista exata + CSRF: toda escrita exige Origin permitida e um cabeçalho próprio
-   (um site estranho não consegue enviá-lo sem passar pelo preflight, que é recusado). */
-export const origemECsrf = (origens) => (req, res, next) => {
+function origemLocal(origem) {
+  try {
+    const url = new URL(origem);
+    return url.protocol === "http:" && ["localhost", "127.0.0.1", "[::1]"].includes(url.hostname);
+  } catch {
+    return false;
+  }
+}
+
+/* Origem de produção vem do domínio Graphos e dos domínios fornecidos pela Vercel. */
+export const origemECsrf = (origens, permitirLocal = false) => (req, res, next) => {
   const origem = req.get("Origin");
   const escrita = !["GET", "HEAD", "OPTIONS"].includes(req.method);
+  const permitida = origens.includes(origem) || (permitirLocal && origemLocal(origem));
   res.vary("Origin");
-  if (origem && !origens.includes(origem)) return res.status(403).json({ mensagem: "Origem não permitida." });
+  if (origem && !permitida) return res.status(403).json({ mensagem: "Origem não permitida." });
   if (origem) res.set({ "Access-Control-Allow-Origin": origem, "Access-Control-Allow-Credentials": "true", "Access-Control-Expose-Headers": "Retry-After, X-Request-Id" });
   if (req.method === "OPTIONS") {
     return res.set({ "Access-Control-Allow-Methods": "GET, POST, PUT, DELETE", "Access-Control-Allow-Headers": "Content-Type, X-Graphos-Request", "Access-Control-Max-Age": "600" }).sendStatus(204);
