@@ -9,5 +9,8 @@
   },
   "devDependencies": {
     "jsdom": "^31.3.0"
+  },
+  "dependencies": {
+    "@supabase/server": "^1.10.0"
   }
 }
