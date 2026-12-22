@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { abrir, upTo, skip, espera } from "./helpers/app.mjs";
 
 /* Atividades da trilha jogadas pela interface (DOM simulado): gesto → validação → conclusão → desbloqueio → persistência.
-   Roteiros derivados dos testes de navegador do site antigo (referencia/site-antigo/tests/e2e). */
+   Roteiros adaptados historicamente dos testes de navegador do site anterior. */
 const F = (pagina, id, extra = {}) => abrir(`paginas/fases/${pagina}.html?fase=${id}`, { done: upTo(id), ...extra });
 
 test("Explorar 3.1 Vértice: uma casa não conclui; canto + centro (graus diferentes) conclui e grava", { skip }, async () => {

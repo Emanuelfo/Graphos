@@ -25,4 +25,4 @@ Mudanças deliberadas (únicas alterações de comportamento):
 2. `nucleo/analise.js`: `G.matrixText` passa a ser exposta (antes era privada à página).
 3. Na separação dados × motor, as tabelas `OLD_TO_NEW`, `SWAP` e `LEGACY_WORLDS` foram movidas para `dados/jornada.js` sem alteração.
 
-`referencia/site-antigo/` guarda o código original completo (sem `node_modules`, `.git` e imagens) como fonte das próximas etapas.
+O código original completo do site anterior não é mantido neste repositório; os módulos extraídos e descritos acima permanecem no projeto.

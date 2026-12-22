@@ -20,7 +20,6 @@ O servidor local disponibiliza o conteúdo de `public/` em http://localhost:8080
 - `docs/`: arquitetura, atividades, migração de progresso e testes.
 - `tests/`: testes automatizados; o executor usa `public/` como raiz para preservar os caminhos da aplicação.
 - `scripts/`: servidor local e executor dos testes.
-- `referencia/site-antigo/`: versão histórica mantida como fonte para migrações futuras.
 
 O código do cliente é separado por responsabilidade em `public/js/nucleo/` (lógica e motor), `public/js/dados/` (conteúdo educacional), `public/js/ui/` (interface das atividades) e `public/js/paginas/` (telas). Os arquivos HTML mantêm suas URLs públicas em `public/paginas/`.
 

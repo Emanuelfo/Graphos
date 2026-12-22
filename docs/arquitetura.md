@@ -80,7 +80,7 @@ Carregada em toda página que carrega o motor da jornada (`dados/economia.js` e 
 
 ## Estado das migrações
 Concluído: núcleo matemático, motor e dados da jornada, trilha visual (54 fases), **as 54 fases jogáveis** (ver `atividades.md`), Missões (conquistas), Meu Espaço (progresso, exportar/importar) e ferramentas livres ligadas ao Laboratório.
-Migrada como experimento guiado: a bancada de 6 etapas (ver "Experimento Cavalos de Guarini"). Pendente: Pesquisa e Sobre. O código de interface original dessas partes está em `referencia/site-antigo/` e é a fonte da migração.
+Migrada como experimento guiado: a bancada de 6 etapas (ver "Experimento Cavalos de Guarini"). Pesquisa e Sobre ainda estão pendentes; os arquivos originais do site anterior não são mantidos neste repositório.
 
 ## Experimento Cavalos de Guarini
 

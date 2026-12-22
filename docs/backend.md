@@ -1,6 +1,6 @@
 # Backend (infraestrutura e contas)
 
-Vercel publica `public/` e executa a API Express como função serverless em `api/[...path].js`. A API usa PostgreSQL no Supabase. A sessão autenticada é validada pelo cookie HttpOnly; o estado Graphos é sincronizado por conta, enquanto o modo visitante continua usando armazenamento local.
+Vercel publica `public/` e executa a API Express como função serverless em `api/[...path].js`; as rotas aninhadas de autenticação também são encaminhadas por `api/auth/[...path].js`. A API usa PostgreSQL no Supabase. A sessão autenticada é validada pelo cookie HttpOnly; o estado Graphos é sincronizado por conta, enquanto o modo visitante continua usando armazenamento local.
 
 ## Executar localmente
 - Frontend: `npm ci && npm start` (porta 8080). Não precisa de backend.
@@ -30,7 +30,7 @@ No login, o snapshot remoto substitui os dados Graphos locais da conta, mantendo
 1. Supabase: obtenha a conexão PostgreSQL em **Connect** (para Vercel, prefira o *session pooler*) e o certificado raiz.
 2. Vercel: importe o repositório com a raiz do projeto. `vercel.json` seleciona `public/` como saída estática e instala as dependências do servidor.
 3. Configure `DATABASE_URL`, `DATABASE_SSL_CA`, `LIMIT_SECRET` e `CORS_ORIGINS` nas variáveis da Vercel para Production. Use `https://graphosweb.vercel.app` como origem. As migrações rodam na primeira chamada à API.
-4. Publique e teste `/api/saude` pelo domínio do site. A primeira chamada à API aplica as migrações.
+4. Publique e teste `/api/saude` e `/api/auth/sessao` pelo domínio do site. A primeira chamada à API aplica as migrações. Se a função não inicializar, a resposta permanece JSON e os logs da Vercel registram a etapa e o código técnico, sem valores de ambiente.
 
 ## Segurança preparada
 - CORS por lista exata; escritas exigem `Origin` permitida e `X-Graphos-Request: 1`.

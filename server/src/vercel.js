@@ -7,17 +7,41 @@ let appPromise;
 
 async function obterApp() {
   if (!appPromise) {
-    const config = carregar({
-      ...process.env,
-      NODE_ENV: process.env.VERCEL ? "production" : process.env.NODE_ENV,
+    let etapa = "configuracao";
+    appPromise = (async () => {
+      const config = carregar({
+        ...process.env,
+        NODE_ENV: process.env.VERCEL ? "production" : process.env.NODE_ENV,
+      });
+      etapa = "conexao";
+      const db = conectar(config.banco);
+      etapa = "migracoes";
+      await migrar(db);
+      return criarApp({ config, db });
+    })().catch((erro) => {
+      appPromise = null;
+      console.error(JSON.stringify({
+        evento: "falha_inicializacao_api",
+        etapa,
+        tipo: erro && erro.name ? erro.name : "Error",
+        codigo: erro && typeof erro.code === "string" ? erro.code : undefined,
+      }));
+      throw erro;
     });
-    const db = conectar(config.banco);
-    appPromise = migrar(db).then(() => criarApp({ config, db }));
   }
   return appPromise;
 }
 
 export default async function handler(req, res) {
-  const app = await obterApp();
+  let app;
+  try {
+    app = await obterApp();
+  } catch {
+    res.statusCode = 500;
+    res.setHeader("Content-Type", "application/json; charset=utf-8");
+    res.setHeader("Cache-Control", "no-store");
+    res.end(JSON.stringify({ mensagem: "O servidor está temporariamente indisponível." }));
+    return;
+  }
   return app(req, res);
 }

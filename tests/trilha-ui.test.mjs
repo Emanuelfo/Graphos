@@ -3,7 +3,7 @@ import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
 /* Testes da interface da trilha (DOM simulado com jsdom: sem layout nem CSS; valida montagem, estados e interação).
-   Não substituem os testes de navegador real (referencia/site-antigo/tests/e2e), que exigem Chromium. */
+   Não substituem testes de navegador real, que validariam layout, CSS, rolagem e responsividade. */
 let JSDOM;
 try { ({ JSDOM } = await import("jsdom")); } catch { JSDOM = null; }
 const skip = JSDOM ? false : "jsdom não instalado (npm install)";
