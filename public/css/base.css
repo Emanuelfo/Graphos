@@ -31,6 +31,37 @@ body {
   line-height: 1.5;
 }
 
+body[data-raiz]:not([data-acesso-pronto]) { visibility: hidden; }
+body[data-raiz] .acesso-bloqueio {
+  display: grid;
+  min-height: 100vh;
+  min-height: 100dvh;
+  place-content: center;
+  gap: 1rem;
+  padding: 2rem;
+  text-align: center;
+}
+body[data-raiz] .acesso-bloqueio button,
+body[data-raiz] .conta-sync-erro button {
+  justify-self: center;
+  padding: .65rem 1rem;
+  border: 1px solid var(--linha);
+  border-radius: var(--raio-p);
+  background: var(--superficie-2);
+}
+body[data-raiz] .conta-sync-erro {
+  position: fixed;
+  z-index: 1000;
+  inset: 0 0 auto;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 1rem;
+  padding: .75rem 1rem;
+  background: #7e2936;
+  color: #fff;
+}
+
 h1, h2, h3, p { margin: 0; }
 h1 { font-size: 1.75rem; font-weight: 600; line-height: 1.2; }
 h2 { font-size: 1.25rem; font-weight: 600; line-height: 1.3; }

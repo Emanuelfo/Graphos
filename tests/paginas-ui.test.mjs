@@ -72,5 +72,5 @@ test("Meu Espaço: arquivo inválido é recusado com mensagem e não grava nada"
 test("Laboratório: a página principal só leva às ferramentas novas", { skip }, async () => {
   const w = await abrir("laboratorio");
   const links = [...w.document.querySelectorAll("#modulos a")].map((a) => a.getAttribute("href"));
-  assert.deepEqual(links, ["explorador-grafos.html", "sandbox-cavalos.html", "explorador-grafos.html?algo=1", "explorador-grafos.html?rede=0", "xadrez960.html", "sandbox-cavalos.html?hip=1"]);
+  assert.deepEqual(links, ["experimento-guarini.html", "explorador-grafos.html", "sandbox-cavalos.html", "explorador-grafos.html?algo=1", "explorador-grafos.html?rede=0", "xadrez960.html", "sandbox-cavalos.html?hip=1"]);
 });

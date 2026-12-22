@@ -14,7 +14,7 @@ async function conferir(senha, guardado) {
 }
 const hashToken = (t) => createHash("sha256").update(t).digest("hex");
 const texto = (v) => (typeof v === "string" ? v : "");
-const publico = (u) => ({ usuario: u.nome_usuario, email: u.email });
+const publico = (u) => ({ id: u.id, usuario: u.nome_usuario, email: u.email });
 const falha = (status, mensagem, campos) => ({ status, corpo: { mensagem, ...(campos && { campos }) } });
 const duplicado = () => falha(409, "Já existe uma conta com esses dados.");
 

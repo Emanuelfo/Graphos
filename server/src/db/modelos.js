@@ -19,6 +19,7 @@ export function modelos(db) {
     preferencias: m("preferencias", { usuario_id: u, dados: j, atualizado_em: d }, ["usuario_id"]),
     importacoes: m("importacoes", { usuario_id: u, resumo: j, copia: j, criada_em: d }, ["usuario_id"]),
     limites: m("limites", { chave_hash: s, total: i, reinicia_em: d }, ["chave_hash"]),
+    estado_usuarios: m("estado_usuarios", { usuario_id: u, dados: j, atualizado_em: d }, ["usuario_id"]),
   };
   return todos;
 }

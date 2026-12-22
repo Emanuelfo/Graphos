@@ -80,7 +80,18 @@ Carregada em toda página que carrega o motor da jornada (`dados/economia.js` e 
 
 ## Estado das migrações
 Concluído: núcleo matemático, motor e dados da jornada, trilha visual (54 fases), **as 54 fases jogáveis** (ver `atividades.md`), Missões (conquistas), Meu Espaço (progresso, exportar/importar) e ferramentas livres ligadas ao Laboratório.
-Pendente: bancada de 6 etapas (Estrutura, Regras, Grafo, Geometria, Análise, Solução), Pesquisa e Sobre. O código de interface original dessas partes está em `referencia/site-antigo/` e é a fonte da migração.
+Migrada como experimento guiado: a bancada de 6 etapas (ver "Experimento Cavalos de Guarini"). Pendente: Pesquisa e Sobre. O código de interface original dessas partes está em `referencia/site-antigo/` e é a fonte da migração.
+
+## Experimento Cavalos de Guarini
+
+`paginas/experimento-guarini.html` (Laboratório), com `js/nucleo/experimento.js` (estado, requisitos, busca; sem DOM), `js/paginas/experimento.js` (interface) e `css/experimento.css`.
+
+- **Reaproveitado:** `base.js`, `regras.js`, `grafo.js`, `geometria.js`, `analise.js`, `guarini.js` (busca exata) e `ui/shell.js` (tabuleiro, zoom, peça).
+- **Ajustes no núcleo:** `G.salto(a, b)` em `regras.js`; `cfg.entre` em `guarini.js` (torre, bispo e dama não atravessam peças) e teto de estados conferido dentro de cada camada.
+- **Salvamento:** chave `graphos.projeto`, já sincronizada com a conta e incluída na exportação; o andamento fica em `p.exp`. Sem conta, fica só no navegador. A página espera `Graphos.conta.pronto` antes de ler. Um projeto do site antigo é aproveitado e começa na etapa 1.
+- **Liberação:** `exp.liberada` (1 a 7). Voltar só consulta; mudar o tabuleiro reabre desde a etapa 1, mudar a regra desde a 2, preservando o que continua válido. Mudar só os cavalos descarta a solução.
+- **Limites:** tabuleiro de 2 × 2 a 8 × 8, até 4 cavalos por cor, busca de até 200 mil posições (acima disso a tela avisa). Há um experimento salvo por vez.
+- Não carrega o motor da jornada: não gera XP, GCoins, missões nem ofensiva.
 
 ## Mapa: identificação das seções
 

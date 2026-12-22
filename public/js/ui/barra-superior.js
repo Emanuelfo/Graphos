@@ -208,6 +208,9 @@
     fechar(false);
     G.conta.sair();
   });
+  document.addEventListener("graphos:acesso", function () {
+    if (aberto === "mais") painelMais();
+  });
   veu.addEventListener("click", function () { fechar(false); });
   document.addEventListener("keydown", function (e) {
     if (e.key === "Escape" && aberto) { e.preventDefault(); fechar(true); }

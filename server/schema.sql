@@ -29,6 +29,8 @@ CREATE TABLE importacoes (usuario_id bigint NOT NULL REFERENCES usuarios(id) ON 
 ALTER TABLE importacoes ENABLE ROW LEVEL SECURITY;
 CREATE TABLE limites (chave_hash char(64) PRIMARY KEY, total int NOT NULL CHECK (total > 0), reinicia_em timestamptz NOT NULL);
 ALTER TABLE limites ENABLE ROW LEVEL SECURITY;
+CREATE TABLE estado_usuarios (usuario_id bigint PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE, dados jsonb NOT NULL DEFAULT '{}', atualizado_em timestamptz NOT NULL DEFAULT now());
+ALTER TABLE estado_usuarios ENABLE ROW LEVEL SECURITY;
 CREATE UNIQUE INDEX usuarios_email_unico ON usuarios (lower(email));
 CREATE UNIQUE INDEX usuarios_nome_unico ON usuarios (lower(nome_usuario));
 CREATE INDEX sessoes_usuario ON sessoes (usuario_id);

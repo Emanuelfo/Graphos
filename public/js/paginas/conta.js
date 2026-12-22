@@ -3,7 +3,7 @@
   var G = window.Graphos, tipo = document.body.dataset.conta;
   var form = document.getElementById("form"), aviso = document.getElementById("aviso");
   var botao = form.querySelector('[type="submit"]'), rotulo = botao.textContent, enviando = false;
-  var INICIO = "../index.html"; /* destino fixo: não aceita redirecionamento vindo da URL */
+  var INICIO = (document.body.dataset.raiz || "../") + "index.html";
 
   function avisar(t, classe) { aviso.textContent = t; aviso.className = "aviso" + (classe ? " aviso--" + classe : ""); }
   function marcar(campo, t) {
@@ -58,10 +58,10 @@
     delete d.confirmacao;
     carregar(true);
     avisar("", "");
-    G.conta[tipo === "entrar" ? "entrar" : "cadastrar"](d).then(function (r) {
+    G.conta[tipo === "entrar" ? "entrar" : "cadastrar"](d).then(function () {
       botao.textContent = "Pronto";
       avisar((tipo === "entrar" ? "Login feito. " : "Conta criada. ") + "Abrindo o Graphos…", "ok");
-      setTimeout(function () { location.assign(INICIO); }, 900);
+      setTimeout(function () { location.assign(INICIO); }, 250);
     }, function (e) {
       carregar(false);
       avisar(e.message, "erro");
@@ -71,12 +71,10 @@
     });
   });
 
-  if (/[?&]saiu=1/.test(location.search)) avisar("Você saiu da conta.", "ok");
-  /* Quem já tem sessão vai direto para o Graphos. Falhas aqui não atrapalham o formulário. */
-  G.conta.sessao().then(function (r) {
-    carregar(true);
-    botao.textContent = "Conectado";
-    avisar("Você já está conectado como " + r.usuario.usuario + ". Abrindo o Graphos…", "ok");
-    setTimeout(function () { location.replace(INICIO); }, 900);
-  }, function () {});
+  if (/[?&]saiu=1/.test(location.search)) {
+    avisar(/[?&]erro=dados/.test(location.search) ? "Você saiu da conta, mas não foi possível recuperar os dados locais." : "Você saiu da conta.", /[?&]erro=dados/.test(location.search) ? "erro" : "ok");
+  }
+  G.conta.pronto.then(function () {
+    if (G.conta.erro) avisar(G.conta.erro.message, "erro");
+  });
 })();

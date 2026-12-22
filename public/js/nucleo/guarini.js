@@ -123,7 +123,8 @@
     ["W", "B"].forEach((c) => {
       const z = cfg && cfg.forbid && cfg.forbid[c] ? new Set(cfg.forbid[c]) : null;
       st[c].forEach((f) => g.adj[f].forEach((t) => {
-        if (!occ.has(t) && (!z || !z.has(t))) out.push({ c, f, t });
+        const meio = cfg && cfg.entre && cfg.entre[f + ">" + t];
+        if (!occ.has(t) && (!z || !z.has(t)) && !(meio && meio.some((v) => occ.has(v)))) out.push({ c, f, t });
       }));
     });
     return out;
@@ -166,6 +167,7 @@
     while (layer.length && !found) {
       const next = [];
       for (const st of layer) {
+        if (dist.size > cap) return { status: "limit", states: dist.size };
         const ks = stateKey(st);
         for (const m of legalMoves(g, st, cfg)) {
           const s2 = apply(st, m), k2 = stateKey(s2);

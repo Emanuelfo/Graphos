@@ -17,7 +17,7 @@
     },
     /* Mesmo grafo enquanto estrutura e regra não mudarem. */
     of(p) {
-      const s = p.structure, key = `${s.rows}x${s.cols}|${s.active.join()}|${p.rule.type}`;
+      const s = p.structure, key = `${s.rows}x${s.cols}|${s.active.join()}|${p.rule.type}|${p.rule.a},${p.rule.b}`;
       if (cache.key !== key) cache = { key, graph: G.graph.build(p) };
       return cache.graph;
     },

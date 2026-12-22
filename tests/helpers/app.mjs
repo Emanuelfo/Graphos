@@ -35,6 +35,8 @@ export async function abrir(caminho, { done = [], raw = null, storage = null } =
   P.scrollIntoView = () => {}; P.setPointerCapture = () => {}; P.releasePointerCapture = () => {};
   w.SVGElement.prototype.getScreenCTM = () => ({ inverse: () => ({}) });
   w.SVGSVGElement.prototype.createSVGPoint = () => ({ x: 0, y: 0, matrixTransform() { return { x: this.x, y: this.y }; } });
+  w.sessionStorage.setItem("graphos_modo_local", "1");
+  w.fetch = async () => ({ ok: false, status: 401, text: async () => '{"mensagem":"Sessão não encontrada."}' });
   if (raw) w.localStorage.setItem("graphos.jornada", raw);
   else if (done.length) w.localStorage.setItem("graphos.jornada", seedV3(done));
   if (storage) Object.entries(storage).forEach(([k, v]) => w.localStorage.setItem(k, v));

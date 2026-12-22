@@ -69,5 +69,13 @@
   };
   /* Ordem de apresentação na atividade "Peças como grafos". */
   G.pecas = ['knight', 'rook', 'bishop', 'queen', 'king'];
-  G.rule = (p) => G.rules[p.rule.type];
+  /* Salto personalizado (a, b): a casas num sentido e b no perpendicular. (2, 1) é o cavalo. */
+  G.salto = (a, b) => {
+    const vistos = new Map();
+    for (const [x, y] of [[a, b], [b, a]])
+      for (const [i, j] of SIGN) vistos.set(x * i + ',' + y * j, [x * i, y * j]);
+    vistos.delete('0,0');
+    return { id: 'salto', nome: `Salto (${a}, ${b})`, descricao: `Anda ${a} numa direção e ${b} na perpendicular, saltando o que houver no caminho.`, ...SALTA([...vistos.values()]) };
+  };
+  G.rule = (p) => (p.rule.type === 'salto' ? G.salto(p.rule.a, p.rule.b) : G.rules[p.rule.type]);
 })(window.Graphos);

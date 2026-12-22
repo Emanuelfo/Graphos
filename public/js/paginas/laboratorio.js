@@ -14,6 +14,7 @@
   var el = document.getElementById("modulos");
   el.className = "lab";
   el.innerHTML =
+    card("Investigação guiada", "experimento-guarini.html", "20,15 60,15 100,15 100,62 60,62 20,62", "0-1 1-2 2-3 3-4 4-5", "Cavalos de Guarini", "Crie sua variação do problema e investigue em seis etapas, do tabuleiro à solução.", "Abrir o experimento") +
     card("Construção de grafos", "explorador-grafos.html", "18,40 45,14 45,66 80,40 106,18", "0-1 0-2 1-3 2-3 3-4 1-2", "Explorador de Grafos", "Crie, mova e ligue vértices. Veja graus, componentes e caminhos de Euler.", "Desenhar um grafo") +
     card("Xadrez e movimentos", "sandbox-cavalos.html", "20,60 45,15 75,65 100,20", "0-1 1-2 2-3", "Tabuleiro de peças", "Cavalo, torre, bispo, rainha ou rei: movimentos, saltos mínimos e o grafo de cada peça.", "Montar um tabuleiro") +
     card("Algoritmos", "explorador-grafos.html?algo=1", "60,12 30,40 90,40 15,68 50,68", "0-1 0-2 1-3 1-4", "Buscas e caminhos", "Acompanhe BFS, DFS e caminho mínimo passo a passo, no exemplo ou no seu grafo.", "Rodar um algoritmo") +

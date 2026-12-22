@@ -12,13 +12,13 @@ import { criarApp } from "../src/app.js";
 
 const url = process.env.TEST_DATABASE_URL;
 assert.ok(url && new URL(url).pathname.includes("test"), "defina TEST_DATABASE_URL para um banco de teste");
-const site = "https://graphos.netlify.app";
+const site = "https://graphosweb.vercel.app";
 const config = carregar({ DATABASE_URL: url, LIMIT_SECRET: "x".repeat(40), CORS_ORIGINS: site });
 const db = conectar(config.banco), M = modelos(db);
 let servidor, base;
 before(async () => {
   await db.query("DROP SCHEMA public CASCADE; CREATE SCHEMA public");
-  assert.deepEqual(await migrar(db), ["001_inicial.sql", "002_remover_nome_usuario.sql"]);
+  assert.deepEqual(await migrar(db), ["001_inicial.sql", "002_remover_nome_usuario.sql", "003_estado_usuarios.sql"]);
   servidor = criarApp({ config, db, limiteApi: 8 }).listen(0);
   base = "http://127.0.0.1:" + servidor.address().port;
 });
@@ -51,6 +51,25 @@ test("restrições: e-mail único, recompensa única, valor positivo e exclusão
 test("saúde consulta o banco", async () => {
   assert.equal((await pedir("/health")).status, 200);
   assert.equal((await (await pedir("/api/saude")).json()).ok, true);
+});
+test("estado é privado à sessão e sincroniza só chaves Graphos conhecidas", async () => {
+  const cadastro = await pedir("/api/auth/cadastro", {
+    method: "POST",
+    headers: { Origin: site, "X-Graphos-Request": "1", "Content-Type": "application/json" },
+    body: JSON.stringify({ usuario: "ana", email: "ana@ex.com", senha: "segredo-123" }),
+  }, "10.0.0.7");
+  assert.equal(cadastro.status, 201);
+  const cookie = cadastro.headers.get("set-cookie").split(";")[0];
+  assert.equal((await pedir("/api/estado", { headers: { Cookie: cookie } }, "10.0.0.7")).status, 200);
+  const enviar = (dados) => pedir("/api/estado", {
+    method: "PUT",
+    headers: { Origin: site, "X-Graphos-Request": "1", "Content-Type": "application/json", Cookie: cookie },
+    body: JSON.stringify({ dados }),
+  }, "10.0.0.7");
+  assert.equal((await enviar({ "graphos.jornada": "{\"v\":3}" })).status, 200);
+  assert.deepEqual((await (await pedir("/api/estado", { headers: { Cookie: cookie } }, "10.0.0.7")).json()).dados, { "graphos.jornada": "{\"v\":3}" });
+  assert.equal((await enviar({ "graphos_privado": "x" })).status, 400);
+  assert.equal((await pedir("/api/estado", {}, "10.0.0.7")).status, 401);
 });
 test("CORS e CSRF", async () => {
   const pre = await pedir("/api/x", { method: "OPTIONS", headers: { Origin: site } });
