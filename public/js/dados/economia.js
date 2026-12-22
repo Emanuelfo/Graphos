@@ -10,6 +10,7 @@
    GCoins só se ganham estudando: não existe compra com dinheiro real nesta versão (COMPRA_COM_DINHEIRO_REAL = false). */
 (function (root) {
   const RECOMPENSAS = Object.freeze({
+    missoes: Object.freeze({ diaria: 3, semanal: 30, desafio: 10 }),
     fase: 10,
     secao: 30,
     mundo: 100,

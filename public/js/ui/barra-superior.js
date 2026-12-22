@@ -163,10 +163,13 @@
       var href = G.url ? G.url("paginas/" + arquivo) : "#";
       return '<li><a class="menu__item" href="' + esc(href) + '"><span class="menu__icone">' + (G.icone ? G.icone(icone, 22) : "") + "</span>" + rotulo + "</a></li>";
     };
-    /* O Graphos ainda não tem contas. Quando houver, basta definir Graphos.conta.sair(): o item passa a funcionar sozinho. */
+    /* Conectado: "Sair da conta". Visitante (conta.js presente, sem sessão): "Entrar na conta". */
     var podeSair = !!(G.conta && typeof G.conta.sair === "function");
-    var sair = '<li class="menu__separador"><button class="menu__item' + (podeSair ? "" : " menu__item--inativo") + '" type="button" id="menu-sair"' + (podeSair ? "" : ' aria-disabled="true"') + ">" +
-      '<span class="menu__icone">' + (G.icone ? G.icone("sair", 22) : "") + "</span>Sair da conta" + (podeSair ? "" : '<span class="menu__selo">Em breve</span>') + "</button></li>";
+    var botao = '<button class="menu__item' + (podeSair ? "" : " menu__item--inativo") + '" type="button" id="menu-sair"' + (podeSair ? "" : ' aria-disabled="true"') + ">" +
+      '<span class="menu__icone">' + (G.icone ? G.icone("sair", 22) : "") + "</span>Sair da conta" + (podeSair ? "" : '<span class="menu__selo">Em breve</span>') + "</button>";
+    var sair = !podeSair && G.conta
+      ? link("Entrar na conta", "sair", "entrar.html").replace("<li>", '<li class="menu__separador">')
+      : '<li class="menu__separador">' + botao + "</li>";
     paineis.mais.className = "painel-barra painel-barra--menu";
     paineis.mais.innerHTML = '<ul class="menu">' + link("Configurações", "engrenagem", "configuracoes.html") + link("Ajuda", "ajuda", "ajuda.html") + sair + "</ul>";
   }
@@ -239,5 +242,5 @@
   window.addEventListener("focus", atualizar);
 
   indicadores();
-  G.barra = { atualizar: atualizar, abrir: abrir, fechar: fechar };
+  G.barra = { atualizar: atualizar, abrir: abrir, fechar: fechar, chama: chama, moeda: moeda };
 })();

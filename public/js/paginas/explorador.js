@@ -95,6 +95,7 @@
     [[15,40],[35,18],[35,62],[58,40],[80,20],[82,62]].forEach(function (q) { g.v.push({ id: ++g.n, x: q[0], y: q[1] }); });
     g.a = [[1,2],[1,3],[2,4],[3,4],[4,5],[4,6],[5,6]]; modo = "al"; ini = 1; fim = 6;
   }
+  document.addEventListener("lab-ajuda", parar);
   var q = /rede=(\d)/.exec(location.search), rede = q ? +q[1] : null;
   function carregar(i) {
     var r = window.REDES_LAB[i], id = {};

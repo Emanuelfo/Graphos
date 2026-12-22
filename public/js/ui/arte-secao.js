@@ -55,3 +55,12 @@ Graphos.arteSecao = (function () {
     return '<svg viewBox="0 0 100 76" fill="none" aria-hidden="true" focusable="false">' + corpo + "</svg>";
   };
 })();
+
+/* Peça de cavalo, usada na trilha e no Perfil. */
+Graphos.cavaloSvg = '<svg class="cavalo" viewBox="0 0 100 126" aria-hidden="true"><defs>' +
+    '<clipPath id="cv-corpo"><path d="M31 98C30 85 40 77 49 68C54 63 54 59 52 55C46 60 39 59 34 63C29 70 22 72 17 66C13 61 14 56 18 51L33 33C36 26 41 22 48 19L51 5L60 16C76 21 85 38 83 57C81 75 70 83 71 98Z"/></clipPath><clipPath id="cv-base"><path d="M28 97h46c3 0 4 9 0 9H28c-4 0-3-9 0-9Z"/><path d="M26 106h50c3 3 6 5 6 9q-31 7-62 0c0-4 3-6 6-9Z"/></clipPath></defs>' +
+    '<path d="M31 98C30 85 40 77 49 68C54 63 54 59 52 55C46 60 39 59 34 63C29 70 22 72 17 66C13 61 14 56 18 51L33 33C36 26 41 22 48 19L51 5L60 16C76 21 85 38 83 57C81 75 70 83 71 98Z" fill="#fff"/><path d="M28 97h46c3 0 4 9 0 9H28c-4 0-3-9 0-9Z" fill="#fff"/><path d="M26 106h50c3 3 6 5 6 9q-31 7-62 0c0-4 3-6 6-9Z" fill="#fff"/>' +
+    '<g clip-path="url(#cv-corpo)"><path d="M59 0H100V126H71C63 96 67 60 59 0Z" fill="#d3d9e8"/></g>' +
+    '<g clip-path="url(#cv-base)"><path d="M0 103H100V107H0ZM0 111H100V126H0Z" fill="#d3d9e8"/></g>' +
+    '<path d="M58 22C72 33 75 53 64 76" fill="none" stroke="#c0c8db" stroke-width="3.6" stroke-linecap="round"/>' +
+    '<circle cx="42" cy="36" r="3" fill="#39415c"/></svg>';

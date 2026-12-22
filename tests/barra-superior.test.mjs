@@ -12,7 +12,7 @@ const ontem = (n) => hoje() - n * 86400000;
 const chaves = (n) => { const out = []; for (let i = n - 1; i >= 0; i--) { const d = new Date(ontem(i)); out.push(`${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`); } return out; };
 
 test("barra: está em todas as páginas, com exatamente três botões (Ofensiva, GCoins, Mais) e sem erros", { skip }, async () => {
-  for (const pg of PAGINAS.filter((x) => !x.endsWith("fases/licao.html"))) { // o player das aulas não tem barra
+  for (const pg of PAGINAS.filter((x) => !/fases\/licao\.html|paginas\/(entrar|cadastro)\.html/.test(x))) { // aulas, login e cadastro não têm barra
     const p = await abrir(pg);
     try {
       assert.equal(p.contar(".barra"), 1, pg);
@@ -122,10 +122,10 @@ test("menu Mais: contém apenas Configurações, Ajuda e Sair da conta, com link
     const p = await abrir(pg);
     p.click("#barra-mais");
     const itens = [...p.d.querySelectorAll("#painel-mais .menu__item")].map((e) => e.textContent.replace(/Em breve/, "").trim());
-    assert.deepEqual(itens, ["Configurações", "Ajuda", "Sair da conta"], pg);
+    assert.deepEqual(itens, ["Configurações", "Ajuda", "Entrar na conta"], pg);
     const links = [...p.d.querySelectorAll("#painel-mais a")].map((a) => a.getAttribute("href"));
-    assert.equal(links.length, 2, pg);
-    assert.ok(links[0].endsWith("configuracoes.html") && links[1].endsWith("ajuda.html"), pg);
+    assert.equal(links.length, 3, pg);
+    assert.ok(links[0].endsWith("configuracoes.html") && links[1].endsWith("ajuda.html") && links[2].endsWith("entrar.html"), pg);
     for (const h of links) {
       const alvo = (raiz + h).split("/").reduce((a, s) => (s === ".." ? (a.pop(), a) : (a.push(s), a)), []).join("/");
       await access(alvo).catch(() => assert.fail(`${pg}: link quebrado ${h}`));
@@ -134,13 +134,11 @@ test("menu Mais: contém apenas Configurações, Ajuda e Sair da conta, com link
   }
 });
 
-test("menu Mais: Sair da conta fica inativo enquanto não há contas e funciona assim que Graphos.conta.sair existir", { skip }, async () => {
+test("menu Mais: visitante vê Entrar; com Graphos.conta.sair, vê Sair da conta", { skip }, async () => {
   const a = await abrir("index.html");
   a.click("#barra-mais");
-  assert.equal(a.q("#menu-sair").getAttribute("aria-disabled"), "true");
-  assert.match(a.texto("#menu-sair"), /Em breve/);
-  a.click("#menu-sair");
-  assert.ok(!a.q("#painel-mais").hidden, "clique no item inativo não fecha nem faz nada");
+  assert.equal(a.q("#menu-sair"), null);
+  assert.match(a.texto("#painel-mais"), /Entrar na conta/);
   await a.fim();
   const b = await abrir("index.html");
   let saiu = 0;

@@ -42,6 +42,13 @@
 
     const api = {
       config: cfg,
+      /* Missões e desafio: a chave garante o pagamento único. */
+      premiar(chave, tipo, motivo) {
+        const feitos = [];
+        if (carteira.persistent && carteira.reload) carteira.reload();
+        conceder(chave, valor((dep.config.missoes || {})[tipo]), motivo, feitos);
+        return feitos;
+      },
       /* Credita tudo o que o progresso atual já garante e ainda não foi pago. Devolve as concessões novas. */
       conciliar() {
         const feitos = [];

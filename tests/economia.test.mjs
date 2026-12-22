@@ -224,7 +224,7 @@ test("páginas: toda página com o motor da jornada carrega a economia depois de
     if (s.includes("nucleo/jornada.js")) { com++; assert.ok(ordem.every((i) => i > 0) && ordem.every((v, i) => !i || v > ordem[i - 1]), f); }
     else assert.ok(!s.includes("nucleo/economia.js"), f);
   }
-  assert.equal(com, 11);
+  assert.equal(com, 13);
 });
 
 test("navegador: GCoins entram ao concluir uma fase de verdade e a barra mostra o saldo, antes e depois de recarregar", { skip }, async () => {

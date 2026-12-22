@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#161d28">
+  <title>Criar conta · Graphos</title>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+  <link rel="stylesheet" href="../css/base.css">
+  <link rel="stylesheet" href="../css/conta.css">
+</head>
+<body data-raiz="../" data-conta="cadastro">
+  <main class="conta">
+    <header class="conta__topo">
+      <svg class="marca" viewBox="0 0 120 96" aria-hidden="true"><g class="marca__arestas"><path d="M28 24 92 42 40 70Z"/></g><g class="marca__lado"><circle cx="28" cy="31" r="17"/><circle cx="92" cy="49" r="17"/><circle cx="40" cy="77" r="17"/></g><g class="marca__face"><circle cx="28" cy="24" r="17"/><circle cx="92" cy="42" r="17"/><circle cx="40" cy="70" r="17"/></g></svg>
+      <p class="conta__nome">Graphos</p>
+    </header>
+    <form class="placa" id="form" method="post" novalidate>
+      <h1>Criar conta</h1>
+      <p class="placa__sub">Leva menos de um minuto.</p>
+      <p class="aviso" id="aviso" role="status" aria-live="polite"></p>
+      <div class="campo">
+        <label for="usuario">Nome de usuário</label>
+        <div class="campo__caixa"><input id="usuario" name="usuario" type="text" autocomplete="username" required aria-describedby="erro-usuario" autocapitalize="none" spellcheck="false" maxlength="30"></div>
+        <p class="campo__dica">3 a 30 letras sem acento, números ou _</p><p class="campo__erro" id="erro-usuario"></p>
+      </div>
+      <div class="campo">
+        <label for="email">E-mail</label>
+        <div class="campo__caixa"><input id="email" name="email" type="email" autocomplete="email" required aria-describedby="erro-email" autocapitalize="none" spellcheck="false"></div>
+        <p class="campo__erro" id="erro-email"></p>
+      </div>
+      <div class="campo">
+        <label for="senha">Senha</label>
+        <div class="campo__caixa"><input id="senha" name="senha" type="password" autocomplete="new-password" required aria-describedby="erro-senha" maxlength="128"><button class="campo__olho" type="button" aria-pressed="false" aria-controls="senha">Mostrar</button></div>
+        <p class="campo__dica">Pelo menos 8 caracteres</p><p class="campo__erro" id="erro-senha"></p>
+      </div>
+      <div class="campo">
+        <label for="confirmacao">Confirme a senha</label>
+        <div class="campo__caixa"><input id="confirmacao" name="confirmacao" type="password" autocomplete="new-password" required aria-describedby="erro-confirmacao" maxlength="128"><button class="campo__olho" type="button" aria-pressed="false" aria-controls="confirmacao">Mostrar</button></div>
+        <p class="campo__erro" id="erro-confirmacao"></p>
+      </div>
+      <button class="tecla" type="submit">Criar conta</button>
+      <p class="placa__troca">Já tem conta? <a href="entrar.html">Voltar ao login</a></p>
+    </form>
+    <a class="tecla tecla--escura" href="../index.html">Continuar sem conta</a>
+    <p class="conta__nota">Sem conta, ou com ela, seu progresso fica salvo neste navegador.</p>
+    <noscript><p class="conta__nota">Ative o JavaScript para entrar ou criar conta.</p></noscript>
+  </main>
+  <script defer src="../js/nucleo/conta.js"></script>
+  <script defer src="../js/paginas/conta.js"></script>
+</body>
+</html>

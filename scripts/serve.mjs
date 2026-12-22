@@ -1,11 +1,17 @@
 /* Servidor estático mínimo para testar localmente: node scripts/serve.mjs  (porta 8080 ou PORT). */
-import { createServer } from "node:http";
+import { createServer, request as pedir } from "node:http";
 import { readFile } from "node:fs/promises";
 import { dirname, extname, join, normalize } from "node:path";
 import { fileURLToPath } from "node:url";
 const tipos = { ".html": "text/html; charset=utf-8", ".css": "text/css", ".js": "text/javascript", ".json": "application/json", ".svg": "image/svg+xml", ".png": "image/png" };
 const raizPublica = join(dirname(fileURLToPath(import.meta.url)), "..", "public");
+const api = new URL(process.env.API_URL || "http://localhost:3000");
 createServer(async (req, res) => {
+  if (req.url.startsWith("/api/")) {
+    const p = pedir({ host: api.hostname, port: api.port, path: req.url, method: req.method, headers: req.headers }, (r) => { res.writeHead(r.statusCode, r.headers); r.pipe(res); });
+    p.on("error", () => { res.writeHead(502, { "content-type": "application/json" }); res.end('{"mensagem":"Servidor de contas indisponível."}'); });
+    return req.pipe(p);
+  }
   let p = decodeURIComponent(new URL(req.url, "http://x").pathname).replace(/^\/+/, "");
   p = normalize(p).replace(/^(\.\.[/\\])+/, "");
   if (p.endsWith("/") || p.endsWith("\\") || p === "." || p === "") p = join(p, "index.html");

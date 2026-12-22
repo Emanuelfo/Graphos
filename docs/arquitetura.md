@@ -96,3 +96,16 @@ Pendente: bancada de 6 etapas (Estrutura, Regras, Grafo, Geometria, Análise, So
 - A evidência `lic:<fase>` só é enviada com aproveitamento >= 70%. XP e GCoins seguem em `jornada.js` e `economia.js` (só na primeira aprovação).
 - Tentativas reprovadas não são gravadas e não contam para a ofensiva.
 - Novo formato: função `R.<tipo>(c)` em `js/ui/atividades/licao.js` que desenha em `#area` e chama `pergunta(verificar)`.
+
+## Perfil
+
+`js/paginas/perfil.js` + `css/perfil.css`: só leitura de jornada, atividade e carteira. O progresso parcial das conquistas é calculado apenas para exibição; se uma conquista mudar em `dados/jornada.js`, ajustar `progresso()`. `Graphos.cavaloSvg` (ui/arte-secao.js) é compartilhado com a trilha. Sem contas: não há nome, foto, descrição nem dados sociais.
+
+## Missões e desafio diário
+
+- `js/dados/missoes.js`: programação (diárias, semanais, 30 desafios). Determinística pela data; não reordene nem edite o que já foi publicado, ou o passado muda. Valores: `RECOMPENSAS.missoes` em `dados/economia.js` (3 / 30 / 10).
+- `js/nucleo/missoes.js`: regras puras, progresso (`graphos.missoes`) e relógio. Toda página com a jornada o carrega. Pagamento só via `Graphos.economia.premiar`, com chaves `missao:d:<data>:<id>`, `missao:s:<segunda>` e `desafio:<data>`.
+- Data: cabeçalho `Date` (+ `Age`) de um `HEAD` sem cache no próprio site, fuso UTC−3; semana começa na segunda. Sem resposta, nada é registrado nem pago.
+- "Atividade": fase concluída ou revisada, contada uma vez por dia.
+- Migração para backend: substituir `io`, `relogio` e `premiar` em `create()`, e passar a validar a resposta no servidor.
+- Limitações: respostas visíveis no código e saldo forjável; progresso não sincroniza entre dispositivos nem entra na exportação; atividade feita offline não conta; o desafio não altera a ofensiva; cache antigo pode mostrar programação desatualizada.
