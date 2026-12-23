@@ -14,10 +14,19 @@
   <link rel="stylesheet" href="css/barra-superior.css">
   <link rel="stylesheet" href="css/home.css">
   <link rel="stylesheet" href="css/casa.css">
+  <link rel="stylesheet" href="css/missoes.css">
+  <link rel="stylesheet" href="css/painel-home.css">
 </head>
 
 <body data-raiz="" data-aba="home">
   <main class="conteudo conteudo--trilha">
+    <aside class="painel-home" aria-label="Missões e desafio diário">
+      <details id="painel-home">
+        <summary>Missões e desafio diário <span id="painel-home-resumo"></span></summary>
+        <div class="painel-home__corpo" id="painel-home-corpo"></div>
+      </details>
+    </aside>
+    <div class="home-trilha">
     <header class="trilha-cabecalho">
       <div class="painel-secao" id="painel-secao">
         <p class="painel-secao__linha"><span id="trilha-titulo"></span><span class="painel-secao__total"
@@ -31,6 +40,7 @@
     <p class="trilha-aviso" id="trilha-aviso" hidden>Armazenamento indisponível neste navegador: o progresso não será
       salvo.</p>
     <div class="trilha" id="trilha"></div>
+    </div>
   </main>
   <script defer src="js/icones.js"></script>
   <script defer src="js/dados/modulos.js"></script>
@@ -50,6 +60,8 @@
   <script defer src="js/ui/casa.js"></script>
   <script defer src="js/ui/arte-secao.js"></script>
   <script defer src="js/paginas/home.js"></script>
+  <script defer src="js/ui/tabuleiro-desafio.js"></script>
+  <script defer src="js/ui/painel-home.js"></script>
 </body>
 
 </html>

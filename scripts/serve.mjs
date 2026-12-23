@@ -12,7 +12,9 @@ createServer(async (req, res) => {
     p.on("error", () => { res.writeHead(502, { "content-type": "application/json" }); res.end('{"mensagem":"Servidor de contas indisponível."}'); });
     return req.pipe(p);
   }
-  let p = decodeURIComponent(new URL(req.url, "http://x").pathname).replace(/^\/+/, "");
+  let p;
+  try { p = decodeURIComponent(new URL(req.url, "http://x").pathname).replace(/^\/+/, ""); }
+  catch { res.writeHead(400); return res.end("endereço inválido"); }
   p = normalize(p).replace(/^(\.\.[/\\])+/, "");
   if (p.endsWith("/") || p.endsWith("\\") || p === "." || p === "") p = join(p, "index.html");
   try { const b = await readFile(join(raizPublica, p)); res.writeHead(200, { "content-type": tipos[extname(p)] || "application/octet-stream" }); res.end(b); }

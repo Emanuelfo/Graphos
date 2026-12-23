@@ -15,6 +15,7 @@
   var estado = "verificando", usuario = null, prontoParaSincronizar = false;
   var suprimirSincronizacao = false, timerSincronizacao = null, sincronizacaoAtiva = null;
   var sincronizacaoNovamente = false, modoSolicitado = false;
+  var aoAbrir = null, envioPendente = false;
 
   function sessaoGet(chave) {
     try { return sessionStorage.getItem(chave); } catch (e) { return null; }
@@ -240,7 +241,7 @@
     var dados = validarSnapshot(remoto.dados || {});
     if (nova && remoto.dados === null) {
       await estadoServidor("PUT", { dados: dadosLocais() });
-    } else if (!igual(dadosLocais(), dados)) {
+    } else if (!igual(dadosLocais(), dados) && !(aoAbrir && igual(aoAbrir, dados))) {
       aplicarDados(dados);
       marcarContaAtiva(pessoa.id);
       sessaoRemover(CONTA_NOVA);
@@ -251,6 +252,8 @@
     marcarContaAtiva(pessoa.id);
     sessaoRemover(CONTA_NOVA);
     sessaoRemover(MODO_LOCAL);
+    /* A própria página pode gravar ao abrir (ex.: graphos.cavalo). Isso é mudança local a enviar, não conflito. */
+    envioPendente = !igual(dadosLocais(), nova && remoto.dados === null ? aoAbrir || {} : dados);
     return true;
   }
   function falhaAcesso(erro) {
@@ -287,6 +290,8 @@
       window.history.replaceState(null, "", window.location.pathname + (busca ? "?" + busca : "") + window.location.hash);
     }
     instalarObservadorDeArmazenamento();
+    /* Retrato antes de os scripts seguintes rodarem: é ele que se compara com o servidor. */
+    try { aoAbrir = dadosLocais(); } catch (e) { aoAbrir = null; }
     var sessaoConfirmada = false;
     auth("sessao").then(async function (resposta) {
       var pessoa = resposta.usuario;
@@ -304,6 +309,7 @@
       estado = "autenticado";
       prontoParaSincronizar = true;
       definirEstado("autenticado", pessoa);
+      if (envioPendente) agendarSincronizacao();
       window.addEventListener("pagehide", function () { sincronizarAgora(true); });
       window.addEventListener("storage", function (evento) {
         if (!evento.key || PERMITIDAS.has(evento.key)) agendarSincronizacao();

@@ -8,9 +8,22 @@ Três camadas, que não se misturam:
 | Dados educacionais | `public/js/dados/` | 8 seções e 54 fases, conquistas, lições (105 etapas), exemplos, níveis, presets, apresentação da trilha | Não |
 | Interface | `public/js/paginas/`, `public/js/componentes.js`, `public/css/`, `public/paginas/` | Montagem das telas, navegação, janelas | Sim |
 
-O projeto é um frontend estático: `public/` é a raiz de publicação e contém somente os arquivos servidos ao navegador. Testes, documentação, scripts de desenvolvimento e a versão histórica ficam na raiz do projeto. Não há backend nem etapa de build.
+O projeto é um frontend estático: `public/` é a raiz de publicação e contém somente os arquivos servidos ao navegador. Testes, documentação, scripts de desenvolvimento e a versão histórica ficam na raiz do projeto. Não há etapa de build. O backend (contas e sincronização) fica em `src/`; ver "Backend" abaixo.
 
 Namespace único `window.Graphos` (como no site antigo). Ordem de carga em cada página: `public/js/icones.js` → `public/js/dados/modulos.js` → `public/js/componentes.js` → `public/js/dados/jornada.js` → `public/js/nucleo/jornada.js` → dados de apresentação → script da página.
+
+## Backend
+
+Fluxo de uma requisição: `routes/` → `middlewares/` → `controllers/` → `services/` → `models/`.
+
+| Pasta | Conteúdo |
+|---|---|
+| `src/config/` | variáveis de ambiente e conexão com o banco |
+| `src/routes/` | endereços e a ordem dos middlewares |
+| `src/middlewares/` | origem/CSRF, limite de requisições, exigência de sessão |
+| `src/controllers/` | leitura da requisição e montagem da resposta |
+| `src/services/` | regras de conta, validação do estado, token de sessão, migrações |
+| `src/models/` | modelos Sequelize e repositório de dados |
 
 ## Fluxo da trilha
 `public/js/dados/jornada.js` (fases) → `public/js/nucleo/jornada.js` (estado, XP, desbloqueio, `localStorage`) → `public/js/paginas/home.js` (desenha). A interface nunca calcula XP nem desbloqueio; só consulta `Graphos.jornada` (`status`, `next`, `have`, `summary`…).

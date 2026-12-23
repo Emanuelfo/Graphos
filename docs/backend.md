@@ -1,12 +1,12 @@
 # Backend (infraestrutura e contas)
 
-Vercel publica `public/` e executa a API Express como função serverless em `api/[...path].js`; as rotas aninhadas de autenticação também são encaminhadas por `api/auth/[...path].js`. A API usa PostgreSQL no Supabase. A sessão autenticada é validada pelo cookie HttpOnly; o estado Graphos é sincronizado por conta, enquanto o modo visitante continua usando armazenamento local.
+Vercel publica `public/` e executa a API Express (`src/`) como função serverless em `api/[...path].js`; as rotas aninhadas de autenticação também são encaminhadas por `api/auth/[...path].js`. A API usa PostgreSQL no Supabase. A sessão autenticada é validada pelo cookie HttpOnly; o estado Graphos é sincronizado por conta, enquanto o modo visitante continua usando armazenamento local.
 
 ## Executar localmente
 - Frontend: `npm ci && npm start` (porta 8080). Não precisa de backend.
 - Banco: crie um PostgreSQL vazio e um segundo, com "test" no nome, para os testes.
-- API: `cd server && npm ci`, copie `.env.example` para `.env`, depois `npm run migrate` e `npm start` (porta 3000).
-- Testes da API: `TEST_DATABASE_URL=... npm test`. O esquema desse banco é apagado.
+- API: na raiz, copie `.env.example` para `.env`, depois `npm run migrate` e `npm run start:api` (porta 3000).
+- Testes da API: `TEST_DATABASE_URL=... npm run test:api`. O esquema desse banco é apagado.
 
 ## Variáveis de ambiente (na Vercel ou no `.env` local)
 | Nome | Uso |
@@ -25,7 +25,7 @@ No login, o snapshot remoto substitui os dados Graphos locais da conta, mantendo
 
 ## Publicação
 1. Supabase: obtenha a conexão PostgreSQL em **Connect** (para Vercel, prefira o *session pooler*).
-2. Vercel: importe o repositório com a raiz do projeto. `vercel.json` seleciona `public/` como saída estática e instala as dependências do servidor.
+2. Vercel: importe o repositório com a raiz do projeto. `vercel.json` seleciona `public/` como saída estática, desativa a detecção de framework, instala só as dependências de produção e inclui `db/migrations/` na função.
 3. Configure `DATABASE_URL` e `JWT_SECRET` nas variáveis da Vercel para Production. A origem principal `https://graphosweb.vercel.app` e os domínios Vercel são reconhecidos sem configuração adicional. As migrações rodam na primeira chamada à API.
 4. Publique e teste `/api/saude` e `/api/auth/sessao` pelo domínio do site. A primeira chamada à API aplica as migrações. Se a função não inicializar, a resposta permanece JSON e os logs da Vercel registram a etapa e o código técnico, sem valores de ambiente.
 
@@ -37,7 +37,10 @@ No login, o snapshot remoto substitui os dados Graphos locais da conta, mantendo
 - `redefinicoes_senha` já existe para a recuperação futura.
 
 ## Banco
-`server/migrations/*.sql`, aplicadas uma vez; nunca edite uma já aplicada. `estado_usuarios` mantém o snapshot JSON das chaves Graphos; cada linha pertence a um usuário e é apagada em cascata com ele.
+`db/migrations/*.sql`, aplicadas uma vez; nunca edite uma já aplicada. `estado_usuarios` mantém o snapshot JSON das chaves Graphos; cada linha pertence a um usuário e é apagada em cascata com ele.
+
+## Sincronização ao abrir a página
+`conta.js` compara o snapshot do servidor com o que estava salvo quando a página abriu. O que a própria página grava durante o carregamento (ex.: `graphos.cavalo`) é enviado ao servidor, sem recarregar.
 
 ## A validar na publicação
 Conexão TLS ao Supabase pela cadeia de certificados confiáveis do Node.js e os limites de execução da função Vercel.

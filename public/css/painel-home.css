@@ -1,0 +1,49 @@
+/* Home: painel de missões e desafio. Abaixo de 1180px é um bloco recolhível acima da trilha. */
+.home-trilha { min-width: 0; }
+.painel-home { max-width: 640px; margin: 0 auto; padding-top: 8px; }
+.painel-home summary {
+  display: flex; justify-content: space-between; gap: 12px; align-items: center; min-height: 48px; padding: 0 16px; list-style-position: inside;
+  border: 1px solid var(--linha); border-radius: var(--raio-m); background: var(--superficie);
+}
+.painel-home__corpo { display: grid; gap: 16px; padding: 12px 0 4px; }
+.cartao-home { display: grid; gap: 12px; min-width: 0; padding: 16px; border: 1px solid var(--linha); border-radius: var(--raio-m); }
+.cartao-home h2 { font-size: 1.1rem; }
+.cartao-home__topo { display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+.cartao-home__topo a { color: var(--rosa-claro); font-weight: 600; font-size: .9rem; }
+.cartao-home ul { list-style: none; margin: 0; padding: 0; }
+.cartao-home .premio { font-size: .85rem; }
+.cartao-home .premio svg { width: 20px; height: 20px; }
+.missao { display: flex; gap: 12px; align-items: flex-start; padding: 12px 0; }
+.missao + .missao { border-top: 1px solid var(--linha); }
+.missao > div { flex: 1; min-width: 0; }
+.missao h3 { font-size: .95rem; }
+.missao p { color: var(--texto-suave); font-size: .82rem; line-height: 1.35; }
+.missao__icone { flex: none; display: grid; place-items: center; width: 40px; height: 40px; border-radius: 12px; background: var(--superficie-2); color: var(--rosa-claro); }
+.missao--feita .missao__icone { background: var(--rosa); color: #fff; }
+.missao__barra { display: flex; align-items: center; gap: 8px; margin-top: 6px; font-size: .8rem; font-variant-numeric: tabular-nums; }
+.missao__barra progress { flex: 1; min-width: 0; height: 10px; appearance: none; border: 0; border-radius: 99px; overflow: hidden; background: var(--superficie-2); }
+.missao__barra progress::-webkit-progress-bar { background: var(--superficie-2); }
+.missao__barra progress::-webkit-progress-value { background: var(--rosa); }
+.missao__barra progress::-moz-progress-bar { background: var(--rosa); }
+.desafio-home .tabuleiro { width: 100%; max-width: 176px; justify-self: center; margin-bottom: 6px; }
+.desafio-home .tabuleiro b:only-child { font-size: 1.1rem; }
+.desafio-home p { font-size: .9rem; line-height: 1.4; }
+.desafio-home .desafio-home__nivel { color: var(--rosa-claro); font-weight: 600; }
+.desafio-home .botao { justify-self: stretch; text-align: center; justify-content: center; }
+
+@media (min-width: 1180px) {
+  .conteudo--trilha { display: grid; grid-template-columns: minmax(0, 1fr) 312px; column-gap: 32px; align-items: start; }
+  .home-trilha { grid-column: 1; grid-row: 1; }
+  .painel-home {
+    grid-column: 2; grid-row: 1; width: 100%; margin: 0;
+    position: sticky; top: var(--barra-altura, 0px);
+    max-height: calc(100vh - var(--barra-altura, 0px)); overflow-y: auto;
+  }
+  .painel-home summary { display: none; }
+  .painel-home__corpo { padding: 8px 0 24px; }
+}
+.desafio-home h2 { display: flex; align-items: center; gap: 8px; }
+.desafio-home h2 svg { width: 22px; height: 28px; }
+.painel-home summary::after { content: "▾"; }
+.painel-home details[open] summary::after { content: "▴"; }
+.painel-home summary span { margin-left: auto; }

@@ -1,6 +1,6 @@
 # Graphos
 
-Laboratório interativo e trilha de aprendizagem de teoria dos grafos. O projeto é um site estático em HTML, CSS e JavaScript, sem backend ou etapa de build.
+Laboratório interativo e trilha de aprendizagem de teoria dos grafos. Frontend estático em HTML, CSS e JavaScript (sem build) e API Express com PostgreSQL para contas e sincronização de progresso.
 
 ## Executar
 
@@ -8,19 +8,29 @@ Na raiz do projeto:
 
 ```sh
 npm install
-npm start
-npm test
+npm start          # site em http://localhost:8080 (funciona sem banco, em modo visitante)
+npm test           # testes do frontend
 ```
 
-O servidor local disponibiliza o conteúdo de `public/` em http://localhost:8080. A porta pode ser alterada pela variável `PORT`.
+Para usar contas, copie `.env.example` para `.env`, preencha e rode em outro terminal:
+
+```sh
+npm run start:api  # API em http://localhost:3000 (aplica as migrações ao subir)
+npm run test:api   # exige TEST_DATABASE_URL apontando para um banco descartável
+```
 
 ## Estrutura
 
-- `public/`: site publicado, páginas, estilos e scripts do frontend.
-- `docs/`: arquitetura, atividades, migração de progresso e testes.
-- `tests/`: testes automatizados; o executor usa `public/` como raiz para preservar os caminhos da aplicação.
-- `scripts/`: servidor local e executor dos testes.
+```
+api/        entradas serverless da Vercel (só reexportam src/vercel.js)
+db/         migrations/ (versionadas) e schema.sql (informativo)
+docs/       documentação
+public/     tudo o que é publicado: index.html, paginas/, css/, js/, ferramentas/
+scripts/    servidor local e executor de testes
+src/        backend
+  app.js, server.js, vercel.js
+  config/  controllers/  middlewares/  models/  routes/  services/
+tests/      frontend (*.test.mjs) e api/ (*.test.js)
+```
 
-O código do cliente é separado por responsabilidade em `public/js/nucleo/` (lógica e motor), `public/js/dados/` (conteúdo educacional), `public/js/ui/` (interface das atividades) e `public/js/paginas/` (telas). Os arquivos HTML mantêm suas URLs públicas em `public/paginas/`.
-
-Consulte `docs/arquitetura.md` para detalhes das camadas e `docs/atividades.md` para o inventário das fases.
+Detalhes em `docs/arquitetura.md`, `docs/backend.md` e `docs/atividades.md`.

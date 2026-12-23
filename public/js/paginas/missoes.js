@@ -2,6 +2,7 @@
 (function () {
   var G = window.Graphos, J = G.jornada, M = window.GraphosMissoes, m = G.missoes;
   var R = window.GraphosEconomiaDados.RECOMPENSAS.missoes, raiz = document.getElementById("conteudo");
+  var tabuleiro = G.tabuleiroDesafio;
   var pagina = document.body.dataset.pagina, aviso = "";
 
   function data(k) { return k.split("-").reverse().join("/"); }
@@ -13,15 +14,6 @@
   function falta(dias) {
     var agora = m.relogio() - 3 * 3600000, ms = dias * 86400000 - (agora % 86400000), h = Math.floor(ms / 3600000);
     return h >= 24 ? Math.floor(h / 24) + " d " + (h % 24) + " h" : h + " h " + Math.floor((ms % 3600000) / 60000) + " min";
-  }
-  function tabuleiro(x) {
-    var h = '<div class="tabuleiro" style="--col:' + x.colunas + '" role="img" aria-label="Tabuleiro ' + x.linhas + " por " + x.colunas + '">';
-    for (var v = 0; v < x.linhas * x.colunas; v++) {
-      var tem = x.casas.indexOf(v) >= 0, escura = (Math.floor(v / x.colunas) + (v % x.colunas)) % 2;
-      h += '<span class="' + (tem ? "casa-d" + (escura ? " casa-d--e" : "") : "") + '">' +
-        (v === x.A ? G.cavaloSvg + "<b>A</b>" : v === x.B ? "<b>B</b>" : "") + "</span>";
-    }
-    return h + "</div>";
   }
   function resultado(h) { return !h ? "Não realizado" : h.ok === "dia" ? "Resolvido no dia" : h.ok ? "Resolvido na prática" : "Tentado"; }
 

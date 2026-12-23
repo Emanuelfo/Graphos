@@ -22,6 +22,7 @@ async function abrir({ url = "https://graphos.test/index.html", respostas = [], 
   const listeners = new Map();
   const document = {
     body,
+    getElementById: () => null,
     addEventListener(tipo, fn) { listeners.set(tipo, fn); },
     dispatchEvent(evento) { const fn = listeners.get(evento.type); if (fn) fn(evento); },
   };
@@ -158,4 +159,23 @@ test("a página fica bloqueada visualmente enquanto a sessão é verificada", as
   await p.pronto;
   assert.equal(p.body.dataset.acessoPronto, "true");
   assert.equal(p.window.Graphos.conta.estado, "autenticado");
+});
+
+test("gravação feita pela própria página ao abrir não causa recarregamento e vai para o servidor", async () => {
+  const salvo = { "graphos.cavalo": "1.1" };
+  const p = await abrir({
+    aguardar: false,
+    dadosLocais: { ...salvo, graphos_conta_ativa: "5" },
+    respostas: [
+      { status: 200, body: { usuario: { id: "5", usuario: "dan" } } },
+      { status: 200, body: { dados: salvo } },
+      { status: 200, body: { ok: true } },
+    ],
+  });
+  p.localStorage.setItem("graphos.cavalo", "1.2"); /* o que a Home faz antes de o servidor responder */
+  await p.pronto;
+  await new Promise((r) => setTimeout(r, 600));
+  assert.deepEqual(p.navegacoes, []);
+  assert.equal(p.localStorage.getItem("graphos.cavalo"), "1.2");
+  assert.deepEqual(JSON.parse(p.chamadas[2][1].body), { dados: { "graphos.cavalo": "1.2" } });
 });
