@@ -24,7 +24,7 @@ async function obterApp() {
         evento: "falha_inicializacao_api",
         etapa,
         tipo: erro && erro.name ? erro.name : "Error",
-        codigo: erro && typeof erro.code === "string" ? erro.code : undefined,
+        codigo: typeof erro?.code === "string" ? erro.code : typeof erro?.parent?.code === "string" ? erro.parent.code : undefined,
       }));
       throw erro;
     });

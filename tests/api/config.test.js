@@ -36,6 +36,19 @@ test("produção exige somente DATABASE_URL e JWT_SECRET", () => {
   assert.notDeepEqual(config.limiteSegredo, Buffer.from(jwtSecret));
 });
 
+test("CA TLS opcional aceita quebras reais e escapadas sem desativar validação", () => {
+  const ca = "-----BEGIN CERTIFICATE-----\ncertificado\n-----END CERTIFICATE-----";
+  for (const valor of [ca, ca.replace(/\n/g, "\\n")]) {
+    const config = carregar({
+      NODE_ENV: "production",
+      DATABASE_URL: databaseUrl,
+      JWT_SECRET: jwtSecret,
+      DATABASE_SSL_CA: valor,
+    });
+    assert.deepEqual(config.banco.ssl, { rejectUnauthorized: true, ca });
+  }
+});
+
 test("nomes de ambiente em minúsculas também são aceitos", () => {
   const config = carregar({ NODE_ENV: "production", database_url: databaseUrl, jwt_secret: jwtSecret });
   assert.equal(config.banco.url, databaseUrl);

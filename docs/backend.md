@@ -13,10 +13,11 @@ Vercel publica `public/` e executa a API Express (`src/`) como função serverle
 |---|---|
 | `NODE_ENV` | produção é ativada automaticamente na função Vercel |
 | `DATABASE_URL` (`database_url` também aceito) | conexão PostgreSQL (no Supabase, a do *session pooler*) |
+| `DATABASE_SSL_CA` | CA PEM opcional para validar o certificado TLS do PostgreSQL; aceita quebras de linha reais ou `\n` escapado |
 | `JWT_SECRET` (`jwt_secret` também aceito) | segredo aleatório com pelo menos 32 bytes; dele é derivada uma chave exclusiva para o limitador de requisições |
 | `VERCEL_URL`, `VERCEL_PROJECT_PRODUCTION_URL` | domínios fornecidos automaticamente pela Vercel e usados para validar a origem |
 
-O backend mantém sessões opacas no banco e **não emite JWTs**; `JWT_SECRET` é usado como chave-mestra, não para assinar tokens. Em produção, a conexão PostgreSQL usa TLS com validação pelas autoridades certificadoras confiáveis do Node.js. O frontend chama `/api` na mesma origem; em desenvolvimento, origens HTTP de loopback são aceitas. Os segredos da produção devem ser definidos em **Vercel > Settings > Environment Variables**, nunca versionados.
+O backend mantém sessões opacas no banco e **não emite JWTs**; `JWT_SECRET` é usado como chave-mestra, não para assinar tokens. Em produção, a conexão PostgreSQL usa TLS com validação pelas autoridades certificadoras confiáveis do Node.js; se o servidor usar uma CA que não esteja nessa lista, configure `DATABASE_SSL_CA` com o certificado PEM da CA. A validação do certificado continua habilitada. O frontend chama `/api` na mesma origem; em desenvolvimento, origens HTTP de loopback são aceitas. Os segredos da produção devem ser definidos em **Vercel > Settings > Environment Variables**, nunca versionados.
 
 ## Acesso e sincronização
 `public/js/nucleo/conta.js` é o guardião central das páginas do app (`body[data-raiz]`). Ele valida o cookie no servidor antes de revelar a página. Sem sessão, redireciona ao login; o link “Continuar sem conta” ativa explicitamente o modo visitante nesta aba. Esse estado não autentica o usuário.
@@ -26,7 +27,7 @@ No login, o snapshot remoto substitui os dados Graphos locais da conta, mantendo
 ## Publicação
 1. Supabase: obtenha a conexão PostgreSQL em **Connect** (para Vercel, prefira o *session pooler*).
 2. Vercel: importe o repositório com a raiz do projeto. `vercel.json` seleciona `public/` como saída estática, desativa a detecção de framework, instala só as dependências de produção e inclui `db/migrations/` na função.
-3. Configure `DATABASE_URL` e `JWT_SECRET` nas variáveis da Vercel para Production. A origem principal `https://graphosweb.vercel.app` e os domínios Vercel são reconhecidos sem configuração adicional. As migrações rodam na primeira chamada à API.
+3. Configure `DATABASE_URL` e `JWT_SECRET` nas variáveis da Vercel para Production. Se necessário, configure também `DATABASE_SSL_CA` com a CA PEM do banco. A origem principal `https://graphosweb.vercel.app` e os domínios Vercel são reconhecidos sem configuração adicional. As migrações rodam na primeira chamada à API.
 4. Publique e teste `/api/saude` e `/api/auth/sessao` pelo domínio do site. A primeira chamada à API aplica as migrações. Se a função não inicializar, a resposta permanece JSON e os logs da Vercel registram a etapa e o código técnico, sem valores de ambiente.
 
 ## Segurança preparada

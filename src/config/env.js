@@ -13,6 +13,7 @@ export function carregar(e = process.env) {
   const erros = [];
   const databaseUrl = e.DATABASE_URL || e.database_url || "";
   const segredo = e.JWT_SECRET || e.jwt_secret || "";
+  const ca = typeof e.DATABASE_SSL_CA === "string" ? e.DATABASE_SSL_CA.replace(/\\n/g, "\n").trim() : "";
   let hostBanco = "";
   if (!/^postgres(ql)?:\/\//.test(databaseUrl)) erros.push("DATABASE_URL");
   else {
@@ -32,7 +33,7 @@ export function carregar(e = process.env) {
     porta: Number(e.PORT) || 3000,
     proxies: Number(e.TRUST_PROXY ?? 1),
     limiteSegredo: createHmac("sha256", segredo).update("graphos:rate-limit:v1").digest(),
-    banco: { url: databaseUrl, ssl: producao || supabase ? { rejectUnauthorized: true } : false },
+    banco: { url: databaseUrl, ssl: producao || supabase ? { rejectUnauthorized: true, ...(ca ? { ca } : {}) } : false },
     cookie: { nome: "graphos_sessao", opcoes: { httpOnly: true, secure: producao, sameSite: "lax", path: "/api" } },
   });
 }
