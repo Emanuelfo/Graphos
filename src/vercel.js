@@ -24,7 +24,8 @@ async function obterApp() {
         evento: "falha_inicializacao_api",
         etapa,
         tipo: erro && erro.name ? erro.name : "Error",
-        codigo: typeof erro?.code === "string" ? erro.code : typeof erro?.parent?.code === "string" ? erro.parent.code : undefined,
+        /* O Sequelize guarda o código original (ex.: SELF_SIGNED_CERT_IN_CHAIN) em erro.parent. */
+        codigo: erro?.code ?? erro?.parent?.code,
       }));
       throw erro;
     });

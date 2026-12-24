@@ -13,7 +13,6 @@ export function carregar(e = process.env) {
   const erros = [];
   const databaseUrl = e.DATABASE_URL || e.database_url || "";
   const segredo = e.JWT_SECRET || e.jwt_secret || "";
-  const ca = typeof e.DATABASE_SSL_CA === "string" ? e.DATABASE_SSL_CA.replace(/\\n/g, "\n").trim() : "";
   let hostBanco = "";
   if (!/^postgres(ql)?:\/\//.test(databaseUrl)) erros.push("DATABASE_URL");
   else {
@@ -22,6 +21,8 @@ export function carregar(e = process.env) {
   }
   if (Buffer.byteLength(segredo) < 32) erros.push("JWT_SECRET (mínimo de 32 bytes)");
   if (erros.length) throw new Error("Configuração inválida: " + erros.join(", "));
+  /* O Supabase usa uma CA própria. Aceita o PEM em várias linhas ou com "\n" literal. */
+  const ca = (e.DATABASE_SSL_CA || "").replace(/\\n/g, "\n");
   const supabase = hostBanco.endsWith(".supabase.co") || hostBanco.endsWith(".pooler.supabase.com");
   const origens = new Set(producao ? [ORIGEM_PRODUCAO] : []);
   for (const host of [e.VERCEL_URL, e.VERCEL_PROJECT_PRODUCTION_URL]) {
@@ -33,7 +34,7 @@ export function carregar(e = process.env) {
     porta: Number(e.PORT) || 3000,
     proxies: Number(e.TRUST_PROXY ?? 1),
     limiteSegredo: createHmac("sha256", segredo).update("graphos:rate-limit:v1").digest(),
-    banco: { url: databaseUrl, ssl: producao || supabase ? { rejectUnauthorized: true, ...(ca ? { ca } : {}) } : false },
+    banco: { url: databaseUrl, ssl: producao || supabase ? { rejectUnauthorized: true, ...(ca && { ca }) } : false },
     cookie: { nome: "graphos_sessao", opcoes: { httpOnly: true, secure: producao, sameSite: "lax", path: "/api" } },
   });
 }
