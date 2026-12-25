@@ -31,6 +31,8 @@ CREATE TABLE limites (chave_hash char(64) PRIMARY KEY, total int NOT NULL CHECK 
 ALTER TABLE limites ENABLE ROW LEVEL SECURITY;
 CREATE TABLE estado_usuarios (usuario_id bigint PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE, dados jsonb NOT NULL DEFAULT '{}', atualizado_em timestamptz NOT NULL DEFAULT now());
 ALTER TABLE estado_usuarios ENABLE ROW LEVEL SECURITY;
+CREATE TABLE ranking (usuario_id bigint PRIMARY KEY REFERENCES usuarios(id) ON DELETE CASCADE, fases int NOT NULL CHECK (fases >= 0), ofensiva int NOT NULL CHECK (ofensiva >= 0), ultimo_dia date, base_em timestamptz NOT NULL);
+ALTER TABLE ranking ENABLE ROW LEVEL SECURITY;
 CREATE UNIQUE INDEX usuarios_email_unico ON usuarios (lower(email));
 CREATE UNIQUE INDEX usuarios_nome_unico ON usuarios (lower(nome_usuario));
 CREATE INDEX sessoes_usuario ON sessoes (usuario_id);

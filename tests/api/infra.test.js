@@ -22,7 +22,7 @@ const db = conectar(config.banco), M = modelos(db);
 let servidor, base;
 before(async () => {
   await db.query("DROP SCHEMA public CASCADE; CREATE SCHEMA public");
-  assert.deepEqual(await migrar(db), ["001_inicial.sql", "002_remover_nome_usuario.sql", "003_estado_usuarios.sql"]);
+  assert.deepEqual(await migrar(db), ["001_inicial.sql", "002_remover_nome_usuario.sql", "003_estado_usuarios.sql", "004_ranking.sql"]);
   servidor = criarApp({ config, db, limiteApi: 8 }).listen(0);
   base = "http://127.0.0.1:" + servidor.address().port;
 });
@@ -95,4 +95,17 @@ test("produção recusa configuração incompleta", () => {
   assert.throws(() => carregar({ NODE_ENV: "production", DATABASE_URL: url }), /JWT_SECRET/);
   assert.throws(() => carregar({ DATABASE_URL: url, JWT_SECRET: "curto" }), /JWT_SECRET/);
   assert.deepEqual(carregar({ NODE_ENV: "production", DATABASE_URL: url, JWT_SECRET: "x".repeat(40) }).banco.ssl, { rejectUnauthorized: true });
+});
+
+test("ranking no PostgreSQL: calcula uma vez, preserva microssegundos e não expõe dados", async () => {
+  const u = await M.usuarios.create({ nome_usuario: "bia", email: "bia@ex.com", senha_hash: "h" });
+  const jornada = JSON.stringify({ v: 3, done: { "1.1": { at: 0 } } });
+  await db.query("INSERT INTO estado_usuarios (usuario_id, dados) VALUES (:id, :dados)",
+    { replacements: { id: u.id, dados: JSON.stringify({ "graphos.jornada": jornada }) } });
+  const ler = async () => (await pedir("/api/ranking", {}, "10.0.0.9")).json();
+  const primeira = await ler();
+  assert.deepEqual(primeira.top.find((l) => l.usuario === "bia"), { posicao: 1, usuario: "bia", fases: 1, ofensiva: 0, voce: false });
+  const [pendentes] = await db.query("SELECT 1 FROM estado_usuarios e LEFT JOIN ranking r USING (usuario_id) WHERE r.base_em IS DISTINCT FROM e.atualizado_em");
+  assert.deepEqual(pendentes, []);
+  assert.deepEqual(await ler(), primeira);
 });

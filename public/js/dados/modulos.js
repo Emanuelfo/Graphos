@@ -41,7 +41,6 @@ Graphos.modulos = [
 
 /* Páginas simples (aguardando conteúdo) */
 Graphos.secoes = {
-  ranking: { titulo: "Ranking", texto: "O ranking chega quando o Graphos tiver contas e dados compartilhados entre estudantes. Por enquanto, seu progresso aparece na trilha e em Meu Espaço." },
   missoes: { titulo: "Missões", texto: "Aqui ficarão os desafios e objetivos para cumprir na plataforma." }
 };
 

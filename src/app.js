@@ -4,6 +4,8 @@ import { identificar, origemECsrf } from "./middlewares/protecao.js";
 import { limitar } from "./middlewares/rateLimit.js";
 import { rotasAuth } from "./routes/authRoutes.js";
 import { rotasEstado } from "./routes/estadoRoutes.js";
+import { rotasRanking } from "./routes/rankingRoutes.js";
+import { criarRepo } from "./models/repositorio.js";
 
 export function criarApp({ config, db, limiteApi = 600 }) {
   const app = express();
@@ -19,6 +21,7 @@ export function criarApp({ config, db, limiteApi = 600 }) {
   });
   app.use("/api/auth", rotasAuth({ config, db }));
   app.use("/api/estado", rotasEstado({ config, db }));
+  app.use("/api/ranking", rotasRanking({ config, repo: criarRepo(db) }));
   app.use((req, res) => res.status(404).json({ mensagem: "Rota não encontrada." }));
   app.use((erro, req, res, next) => {
     if (res.headersSent) return next(erro);

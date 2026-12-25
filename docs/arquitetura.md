@@ -32,7 +32,7 @@ Fluxo de uma requisição: `routes/` → `middlewares/` → `controllers/` → `
 A estrutura de páginas já existe. Para publicar grafos, desafios, experimentos e descobertas sem reescrever o resto:
 1. Tudo o que um estudante cria é serializável (o projeto da bancada `graphos.projeto` já é JSON puro).
 2. Quando houver contas, a publicação passa por um único "repositório" com a interface `listar(tipo)`, `obter(id)`, `publicar(tipo, conteúdo)`, `reagir(id)`. A implementação inicial pode ser local; a futura, uma API. Páginas e componentes só falam com essa interface.
-3. Ranking e Comunidade dependem do mesmo requisito: identidade de usuário e dados compartilhados. Até lá, ficam como espaços reservados.
+3. O Ranking usa as contas e o progresso sincronizado (ver backend.md). A Comunidade continua como espaço reservado.
 
 ## Barra superior (Ofensiva | GCoins | Mais)
 Presente em todas as páginas, exceto o player das aulas (`css/barra-superior.css`, `js/ui/barra-superior.js`, carregada logo após `componentes.js`). A interface só desenha; os dados vêm do núcleo:

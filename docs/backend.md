@@ -46,6 +46,13 @@ No login, o snapshot remoto substitui os dados Graphos locais da conta, mantendo
 ## A validar na publicação
 Conexão TLS ao Supabase validada pela CA informada em `DATABASE_SSL_CA` e os limites de execução da função Vercel.
 
+## Ranking
+`GET /api/ranking` é público e devolve `{top, voce}` (até 50), só com `posicao`, `usuario`, `fases`, `ofensiva` e `voce`. Todas as contas participam; quem tem zero fases não aparece.
+
+Ordem: mais fases; maior ofensiva atual; conta mais antiga (menor id). A tabela `ranking` (migração 004) é um resumo recalculado na consulta, só para estados alterados. "Hoje" segue o horário de Brasília. Se as regras de cálculo mudarem, apague as linhas de `ranking` para recalcular.
+
+O progresso vem do navegador. O servidor descarta fases fora do catálogo ou da sequência e dias futuros ou anteriores a 2026, mas **não impede** progresso forjado de forma coerente. Não use o ranking para nota ou prêmio.
+
 ## Contas
 Páginas: `/paginas/entrar.html` e `/paginas/cadastro.html`.
 API: `POST /api/auth/cadastro` `{usuario, email, senha}`, `POST /api/auth/entrar` `{login, senha}`, `GET /api/auth/sessao`, `POST /api/auth/sair`.

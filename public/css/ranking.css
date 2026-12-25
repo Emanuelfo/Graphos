@@ -1,0 +1,23 @@
+/* Ranking. Usa os tokens de base.css. */
+#ranking { display: grid; gap: 16px; }
+.ranking__voce { justify-items: start; border-color: var(--rosa); }
+.ranking__tabela {
+  width: 100%; border-collapse: collapse; table-layout: fixed;
+  background: var(--superficie); border-radius: var(--raio-m); overflow: hidden;
+  font-variant-numeric: tabular-nums;
+}
+.ranking__tabela th, .ranking__tabela td { padding: 10px 8px; text-align: right; }
+.ranking__tabela th { color: var(--texto-suave); font-size: 0.8rem; font-weight: 500; }
+.ranking__tabela th:nth-child(1) { width: 68px; text-align: center; }
+.ranking__tabela th:nth-child(2) { text-align: left; }
+.ranking__tabela th:nth-child(3) { width: 56px; }
+.ranking__tabela th:nth-child(4) { width: 84px; padding-right: 14px; }
+.ranking__tabela td:first-child { text-align: center; }
+.ranking__tabela td:last-child { padding-right: 14px; white-space: nowrap; }
+.ranking__tabela td.ranking__nome { text-align: left; overflow-wrap: anywhere; }
+.ranking__tabela tbody tr { border-top: 1px solid var(--linha); }
+.ranking__posicao { display: inline-grid; place-items: center; min-width: 32px; height: 32px; padding: 0 6px; border-radius: var(--raio-pilula); background: var(--superficie-2); font-weight: 600; }
+.ranking__posicao--topo { background: var(--rosa); color: #fff; }
+.ranking__eu { background: rgba(225, 44, 169, 0.18); box-shadow: inset 4px 0 0 var(--rosa); }
+.ranking__marca { margin-left: 8px; color: var(--rosa-claro); font-size: 0.8rem; font-weight: 600; }
+.ranking__nota { margin-top: 16px; color: var(--texto-suave); font-size: 0.85rem; max-width: 60ch; }

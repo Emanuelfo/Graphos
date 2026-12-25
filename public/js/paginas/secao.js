@@ -1,4 +1,4 @@
-/* Ranking e Missões: estado vazio até receberem conteúdo. */
+/* Páginas simples: estado vazio até receberem conteúdo. */
 (function () {
   var G = window.Graphos;
   var s = G.secoes[document.body.dataset.secao];
