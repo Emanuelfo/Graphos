@@ -181,7 +181,7 @@
     if (gra) {
       const arrasta = p.exp.atual === 4;
       const vp = G.viewport(gra, {
-        fit: () => G.geometry.fit(p.positions), tap: () => {},
+        fit: () => G.geometry.fit(p.positions), tap: () => { },
         drag: arrasta ? (id, x, y) => { p.positions[id] = [x, y]; p.layout = "manual"; desenhar(); } : null,
         dragEnd: () => { p.exp.arranjou = true; salvar(); mostrar(); }
       });
@@ -237,7 +237,7 @@
     },
     tela: () => {
       apresentando = !apresentando;
-      if (apresentando) raiz.requestFullscreen?.().catch(() => {});
+      if (apresentando) raiz.requestFullscreen?.().catch(() => { });
       else if (document.fullscreenElement) document.exitFullscreen();
     },
     etapa: (v) => { if (+v <= p.exp.liberada) { p.exp.atual = +v; sel = null; ciclo = null; parar(); } },
