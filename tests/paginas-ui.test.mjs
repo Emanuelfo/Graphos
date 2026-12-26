@@ -9,6 +9,12 @@ const skip = JSDOM ? false : "jsdom não instalado";
 const KEY = "graphos.jornada";
 const v2 = JSON.stringify({ v: 2, prog: {}, done: { "1.1": { at: 1 }, "1.2": { at: 1 } }, bonus: {}, keep: {}, ach: {}, reviews: {}, legacy: false });
 
+test("Navegação principal usa os nomes Trilha e Laboratório", { skip }, async () => {
+  const w = await abrir("missoes");
+  const labels = [...w.document.querySelectorAll(".nav__rotulo")].map((el) => el.textContent);
+  assert.deepEqual(labels.slice(0, 2), ["Trilha", "Laboratório"]);
+});
+
 async function abrir(pagina, armazenamento = {}) {
   const html = await readFile(`paginas/${pagina}.html`, "utf8");
   const scripts = [...html.matchAll(/<script defer src="\.\.\/([^"]+)"><\/script>/g)].map((m) => m[1]);

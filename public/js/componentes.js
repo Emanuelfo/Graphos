@@ -13,8 +13,8 @@
   };
 
   G.abas = [
-    { id: "home", rotulo: "Home", href: "index.html" },
-    { id: "lab", rotulo: "Lab", href: "paginas/laboratorio.html" },
+    { id: "home", rotulo: "Trilha", href: "index.html" },
+    { id: "lab", rotulo: "Laboratório", href: "paginas/laboratorio.html" },
     { id: "ranking", rotulo: "Ranking", href: "paginas/ranking.html" },
     { id: "missoes", rotulo: "Missões", href: "paginas/missoes.html" },
     { id: "perfil", rotulo: "Perfil", href: "paginas/perfil.html" }
