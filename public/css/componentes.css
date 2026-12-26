@@ -153,14 +153,9 @@ a.cartao:hover { border-color: var(--rosa); transform: translateY(-2px); }
 }
 @media (min-width: 720px) { #msg { bottom: 24px; } }
 
-/* ---------- Meu Espaço e Missões ---------- */
-.painel-progresso { margin-bottom: 14px; }
-.resumo { display: grid; grid-template-columns: repeat(auto-fit, minmax(130px, 1fr)); gap: 10px; margin: 4px 0; }
-.resumo div { padding: 12px 14px; background: var(--fundo); border-radius: var(--raio-p); }
-.resumo dt { color: var(--texto-suave); font-size: 0.78rem; }
-.resumo dd { margin: 2px 0 0; font-size: 1.4rem; font-weight: 600; }
-.resumo small { font-size: 0.8rem; color: var(--texto-suave); font-weight: 400; }
+/* ---------- Ações, avisos e Missões ---------- */
 .acoes { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 6px; }
+.acoes[hidden] { display: none; }
 .botao {
   display: inline-flex; align-items: center; justify-content: center;
   padding: 10px 18px; background: var(--rosa); color: #fff; border: 0;

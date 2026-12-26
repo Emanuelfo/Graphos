@@ -2,7 +2,7 @@ import test from "node:test";
 import assert from "node:assert/strict";
 import { readFile } from "node:fs/promises";
 
-/* Meu Espaço (progresso, exportar/importar) e Missões (conquistas), em DOM simulado (jsdom). */
+/* Configurações (exportar/importar progresso) e Missões (conquistas), em DOM simulado (jsdom). */
 let JSDOM;
 try { ({ JSDOM } = await import("jsdom")); } catch { JSDOM = null; }
 const skip = JSDOM ? false : "jsdom não instalado";
@@ -38,14 +38,8 @@ test("Missões: a conquista 'Primeiro passo' aparece obtida com progresso salvo"
   assert.ok(w.document.querySelectorAll(".conquista--obtida").length >= 1);
 });
 
-test("Meu Espaço: resume o progresso migrado (2 fases) e mantém as áreas pessoais", { skip }, async () => {
-  const w = await abrir("meu-espaco", { [KEY]: v2 });
-  assert.match(w.document.querySelector(".resumo").textContent, /Fases\s*2\s*de 54/);
-  assert.equal(w.document.querySelectorAll(".grade .cartao").length, 4);
-});
-
-test("Meu Espaço: importar sobre progresso existente pede confirmação e só então substitui, guardando cópia", { skip }, async () => {
-  const w = await abrir("meu-espaco", { [KEY]: JSON.stringify({ v: 3, prog: {}, done: { "1.1": { at: 1, legacy: false } }, bonus: {}, keep: {}, ach: {}, reviews: {}, legacy: false, mig: false }) });
+test("Configurações: importar sobre progresso existente pede confirmação e só então substitui, guardando cópia", { skip }, async () => {
+  const w = await abrir("configuracoes", { [KEY]: JSON.stringify({ v: 3, prog: {}, done: { "1.1": { at: 1, legacy: false } }, bonus: {}, keep: {}, ach: {}, reviews: {}, legacy: false, mig: false }) });
   const I = w.GraphosImportacao;
   const texto = I.exportar({ read: (k) => (k === KEY ? v2 : null) });
   const atual = w.localStorage.getItem(KEY);
@@ -65,8 +59,8 @@ test("Meu Espaço: importar sobre progresso existente pede confirmação e só e
   assert.ok(FR);
 });
 
-test("Meu Espaço: arquivo inválido é recusado com mensagem e não grava nada", { skip }, async () => {
-  const w = await abrir("meu-espaco");
+test("Configurações: arquivo inválido é recusado com mensagem e não grava nada", { skip }, async () => {
+  const w = await abrir("configuracoes");
   const input = w.document.getElementById("arquivo");
   Object.defineProperty(input, "files", { value: [new w.File(["isto não é json"], "x.json")], configurable: true });
   input.dispatchEvent(new w.Event("change"));

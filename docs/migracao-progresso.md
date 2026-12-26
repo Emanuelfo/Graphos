@@ -19,5 +19,5 @@ Isto foi conferido no código (as chaves e o uso de `localStorage`, sem cookies 
 
 ## Fluxo de importação (outra origem)
 1. Publicar `ferramentas/exportar-progresso.html` no site antigo (mesmo endereço) e abrir; clicar em **Baixar progresso**.
-2. Na nova versão: Perfil → Meu Espaço → **Importar progresso** → escolher o arquivo.
+2. Na nova versão: ⋯ → Configurações → **Importar progresso** → escolher o arquivo.
 Alternativa sem publicar nada, no console do site antigo: `copy(JSON.stringify({app:"graphos",formato:1,dados:Object.fromEntries(["graphos.jornada","graphos.trilha","graphos.projeto"].map(k=>[k,localStorage.getItem(k)]).filter(x=>x[1]!==null))}))` e salvar o texto copiado como `.json`.

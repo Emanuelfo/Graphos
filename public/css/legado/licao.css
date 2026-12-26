@@ -1,0 +1,37 @@
+/* Graphos / licao: componentes das atividades guiadas. Usa só os tokens de style.css. */
+.lic-svg { width: 100%; max-height: 52vh; min-height: 200px; touch-action: manipulation; }
+.lic-svg .cell { cursor: pointer; }
+.lic-svg .cell.sel rect, .lic-svg .cell.nb rect { stroke: var(--ac); stroke-width: 3; }
+.lic-svg .cell.nb rect { stroke-dasharray: 5 3; }
+.lic-svg .cell.forb rect { stroke: var(--bad); stroke-width: 2.5; stroke-dasharray: 3 3; }
+.lic-svg .lg-e { stroke: var(--line2); stroke-width: 2; }
+.lic-svg .lg-e.cut { stroke: var(--bad); stroke-dasharray: 4 4; opacity: .7; }
+.lic-svg .lg-hit { stroke: transparent; stroke-width: 14; cursor: pointer; }
+.lic-svg .lg-n { cursor: pointer; }
+.lic-svg .lg-n circle { fill: var(--surface); stroke: var(--ac); stroke-width: 2.5; }
+.lic-svg .lg-n text { font: 700 11px var(--body); fill: var(--ink); pointer-events: none; }
+.lic-svg .lg-n.sel circle { fill: var(--rose); stroke-width: 4; }
+.lic-svg .goal { stroke: var(--ink); stroke-width: 1.5; }
+.lic-svg .goal.W { fill: var(--piece-light); }
+.lic-svg .goal.B { fill: var(--piece-dark); stroke: var(--piece-light); }
+.lic-svg .bar { fill: var(--pur2); }
+.lic-svg .bar.hit { fill: var(--ac); }
+.lic-svg .bt { font: 600 8px var(--mono); fill: var(--mut); }
+.lic-area { display: grid; gap: var(--sp-3); margin-top: var(--sp-3); }
+.lic-opts { display: grid; gap: var(--sp-2); }
+.lic-opts .choice { text-align: left; min-height: 44px; padding: var(--sp-2) var(--sp-3); border: 2px solid var(--line2); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); font: inherit; cursor: pointer; }
+.lic-opts .choice.on { border-color: var(--ok); background: var(--ok-bg); }
+.lic-row { display: flex; flex-wrap: wrap; gap: var(--sp-2); align-items: center; }
+.lic-num input, .lic-txt textarea, .lic-item select, .lic-row select { font: inherit; padding: var(--sp-2); border: 2px solid var(--line2); border-radius: var(--radius-sm); background: var(--surface); color: var(--ink); }
+.lic-txt { display: grid; gap: var(--sp-2); } .lic-txt textarea { width: 100%; }
+.lic-item { border: 1px solid var(--line); border-radius: var(--radius-sm); padding: var(--sp-3); display: grid; gap: var(--sp-2); }
+.lic-item .mono { overflow-wrap: anywhere; font-size: var(--fs-small); }
+.lic-res { padding: var(--sp-3); border-radius: var(--radius-sm); background: var(--tint); }
+.lic-res:empty { display: none; }
+.lic-q { font-size: var(--fs-t3); margin: 0; }
+.lic-tools button[aria-pressed="true"] { background: var(--ac); color: var(--onac); }
+.lic-foot { display: flex; align-items: center; gap: var(--sp-3); margin-top: var(--sp-4); flex-wrap: wrap; }
+.lic-prog { display: flex; gap: 6px; list-style: none; margin: 0 auto 0 0; padding: 0; }
+.lic-prog li { width: 22px; height: 8px; border-radius: 4px; background: var(--line); }
+.lic-prog li.is-done { background: var(--ok); } .lic-prog li.is-cur { outline: 2px solid var(--ac); outline-offset: 2px; }
+@media (max-width: 640px) { .lic-foot .btn.p { flex: 1; } .lic-svg { max-height: 44vh; } }

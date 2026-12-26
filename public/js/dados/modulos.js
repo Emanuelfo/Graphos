@@ -1,4 +1,4 @@
-/* Conteúdo do Laboratório e do Meu Espaço. Novos módulos entram só aqui (+ uma página em paginas/). */
+/* Conteúdo do Laboratório. Novos módulos entram só aqui (+ uma página em paginas/). */
 window.Graphos = window.Graphos || {};
 
 Graphos.modulos = [
@@ -43,11 +43,3 @@ Graphos.modulos = [
 Graphos.secoes = {
   missoes: { titulo: "Missões", texto: "Aqui ficarão os desafios e objetivos para cumprir na plataforma." }
 };
-
-/* Meu Espaço */
-Graphos.meuEspaco = [
-  { titulo: "Experimentos salvos", texto: "Os experimentos que você guardar aparecem aqui.", icone: "experimento" },
-  { titulo: "Histórico", texto: "Suas atividades recentes aparecem aqui.", icone: "lab" },
-  { titulo: "Grafos criados", texto: "Os grafos que você criar no Explorador aparecem aqui.", icone: "rede" },
-  { titulo: "Descobertas", texto: "Suas conclusões e descobertas ficam registradas aqui.", icone: "missoes" }
-];

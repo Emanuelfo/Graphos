@@ -27,7 +27,7 @@
     '<section class="cartao"><h2>GCoins</h2><p>GCoins são a moeda do Graphos e só se ganham estudando. Cada recompensa vale uma única vez: repetir uma fase não rende moedas.</p>' +
     '<table class="info__tabela"><tbody>' + linhas + "</tbody></table></section>" +
     '<section class="cartao"><h2>Seus dados</h2><p>Seu progresso, sua ofensiva e seus GCoins ficam guardados <strong>neste navegador</strong>. ' +
-    "Trocar de navegador ou limpar os dados do site apaga essas informações. Para guardar uma cópia do progresso, use Exportar no " +
-    '<a href="meu-espaco.html">Meu Espaço</a>.</p></section>' +
+    "Trocar de navegador ou limpar os dados do site apaga essas informações. Para guardar uma cópia do progresso, use Exportar em " +
+    '<a href="configuracoes.html">Configurações</a>.</p></section>' +
     "</div>";
 })();

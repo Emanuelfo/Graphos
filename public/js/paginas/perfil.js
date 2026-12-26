@@ -42,6 +42,13 @@
     return l.sort(function (a, b) { return b.t - a.t; }).slice(0, 6);
   }
 
+  /* Nome da conta confirmada pela sessão (G.conta). Sem conta, identificação genérica. */
+  function identificar() {
+    var conta = G.conta || {}, pessoa = conta.estado === "autenticado" && conta.usuario;
+    document.getElementById("perfil-nome").textContent = pessoa ? pessoa.usuario : conta.estado === "visitante" ? "Visitante" : "";
+    document.getElementById("perfil-papel").hidden = !pessoa;
+  }
+
   function desenhar() {
     var r = J.summary(), of = G.atividade.ofensiva(), ach = J.achievements();
     var dias = Array.from(G.atividade.dias()).sort();
@@ -58,18 +65,15 @@
       ["lapis", of.recorde, "Recorde de dias", "chama"]
     ];
     raiz.innerHTML = '<div class="perfil"><div class="perfil__principal">' +
-      '<header class="apresentacao"><div class="apresentacao__palco">' + G.cavaloSvg + "</div>" +
-      "<div><h1>Estudante</h1><p>" + (dias.length ? "Primeiro dia de estudo registrado: " + quando(dias[0].replace(/-/g, "/")) : "Sua trajetória começa na primeira fase.") + "</p>" +
+      '<header class="apresentacao"><div class="apresentacao__palco">' + G.cavaloSvg +
+      '<div class="apresentacao__nome"><h1 id="perfil-nome"></h1><p id="perfil-papel">Estudante</p></div></div>' +
+      '<div class="apresentacao__info"><p>' + (dias.length ? "Primeiro dia de estudo registrado: " + quando(dias[0].replace(/-/g, "/")) : "Sua trajetória começa na primeira fase.") + "</p>" +
       (r.next ? '<a class="botao" href="../index.html">' + (r.done ? "Continuar trilha" : "Começar trilha") + "</a>" : "") + "</div></header>" +
       '<section aria-labelledby="t-est"><h2 id="t-est">Estatísticas</h2><dl class="numeros">' + stats.map(function (s) {
         return '<div class="numero numero--' + s[3] + '">' + (s[0] === "chama" || s[0] === "moeda" ? G.barra[s[0]]() : G.icone(s[0], 26)) + "<dt>" + s[2] + "</dt><dd>" + s[1] + "</dd></div>";
       }).join("") + "</dl></section>" +
       '<section aria-labelledby="t-con"><div class="titulo"><h2 id="t-con">Conquistas</h2><button type="button" id="ver" aria-expanded="' + todas + '">' + (todas ? "Ver menos" : "Ver todas") + "</button></div>" +
-      '<ul class="bloco">' + (todas ? ordem : ganhas.slice(0, 1).concat(ordem.slice(ganhas.length)).slice(0, 3)).map(conquista).join("") + "</ul></section>" +
-      '<section aria-labelledby="t-esp"><div class="titulo"><h2 id="t-esp">Meu Espaço</h2><a href="meu-espaco.html">Abrir</a></div><ul class="bloco espaco">' +
-      G.meuEspaco.map(function (a) {
-        return '<li><a href="meu-espaco.html"><span class="cartao__icone">' + G.icone(a.icone, 22) + "</span><span><strong>" + a.titulo + "</strong><small>" + a.texto + "</small></span></a></li>";
-      }).join("") + "</ul></section></div>" +
+      '<ul class="bloco">' + (todas ? ordem : ganhas.slice(0, 1).concat(ordem.slice(ganhas.length)).slice(0, 3)).map(conquista).join("") + "</ul></section></div>" +
       '<aside class="perfil__lado"><section class="bloco"><h2>Atividades recentes</h2>' +
       (recentes.length ? "<ul>" + recentes.map(function (a) {
         return '<li class="evento">' + G.icone(a.i, 20) + "<div>" + a.x + "<small>" + quando(a.t) + "</small></div></li>";
@@ -77,12 +81,14 @@
       '<section class="bloco"><h2>Em destaque</h2>' + (ganhas.length ? '<ul class="destaques">' + ganhas.slice(0, 3).map(function (a) {
         return "<li>" + medalha(true) + "<span>" + a.nome + "</span></li>";
       }).join("") + "</ul>" : '<p class="mut">Sua primeira conquista aparecerá aqui.</p>') + "</section></aside></div>";
+    identificar();
     document.getElementById("ver").addEventListener("click", function () {
       todas = !todas; desenhar(); document.getElementById("ver").focus();
     });
   }
 
   desenhar();
+  document.addEventListener("graphos:acesso", identificar);
   ["graphos:carteira", "graphos:atividade"].forEach(function (e) { document.addEventListener(e, desenhar); });
   window.addEventListener("storage", function (e) { if (e.key === J.KEY || e.key === null) { J.reload(); desenhar(); } });
 })();

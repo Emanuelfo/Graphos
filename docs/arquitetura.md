@@ -92,7 +92,7 @@ Carregada em toda página que carrega o motor da jornada (`dados/economia.js` e 
 - O extrato é compactado acima de 2.000 transações (as mais antigas viram um "Saldo anterior"); como a economia gera poucas dezenas de créditos no total, isso só importa quando a loja existir.
 
 ## Estado das migrações
-Concluído: núcleo matemático, motor e dados da jornada, trilha visual (54 fases), **as 54 fases jogáveis** (ver `atividades.md`), Missões (conquistas), Meu Espaço (progresso, exportar/importar) e ferramentas livres ligadas ao Laboratório.
+Concluído: núcleo matemático, motor e dados da jornada, trilha visual (54 fases), **as 54 fases jogáveis** (ver `atividades.md`), Missões (conquistas), Configurações (exportar/importar) e ferramentas livres ligadas ao Laboratório.
 Migrada como experimento guiado: a bancada de 6 etapas (ver "Experimento Cavalos de Guarini"). Pesquisa e Sobre ainda estão pendentes; os arquivos originais do site anterior não são mantidos neste repositório.
 
 ## Experimento Cavalos de Guarini

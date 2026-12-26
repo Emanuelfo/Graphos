@@ -2,10 +2,14 @@
 .perfil__principal, .perfil__lado { display: grid; gap: 30px; min-width: 0; }
 .perfil__principal > section { display: grid; gap: 14px; }
 .apresentacao { display: grid; gap: 16px; }
-.apresentacao > div:last-child { display: grid; gap: 6px; justify-items: start; }
-.apresentacao p, .perfil-conquista p, .evento small, .espaco small, .perfil .mut { color: var(--texto-suave); font-size: .9rem; }
-.apresentacao__palco { display: grid; place-items: center; height: 200px; border-radius: var(--raio-m); background: color-mix(in srgb, var(--rosa) 80%, #3d0530); box-shadow: 0 7px 0 color-mix(in srgb, var(--rosa) 56%, #3d0530); }
+.apresentacao__info { display: grid; gap: 6px; justify-items: start; }
+.apresentacao p, .perfil-conquista p, .evento small, .perfil .mut { color: var(--texto-suave); font-size: .9rem; }
+.apresentacao__palco { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: clamp(20px, 3vw, 32px); min-height: 200px; padding: 18px clamp(20px, 3vw, 36px); border-radius: var(--raio-m); background: color-mix(in srgb, var(--rosa) 80%, #3d0530); box-shadow: 0 7px 0 color-mix(in srgb, var(--rosa) 56%, #3d0530); }
 .apresentacao__palco svg { width: 130px; height: 164px; }
+.apresentacao__nome { display: grid; gap: 4px; min-width: 0; color: #fff; }
+.apresentacao__nome h1 { font-size: clamp(1.6rem, 1rem + 1.8vw, 2.4rem); line-height: 1.15; overflow-wrap: anywhere; }
+.apresentacao__nome p { color: #ffe3f5; font-size: .95rem; }
+@media (max-width: 559px) { .apresentacao__palco { grid-template-columns: minmax(0, 1fr); justify-items: center; text-align: center; gap: 12px; } .apresentacao__palco svg { width: 104px; height: 132px; } .apresentacao__nome { max-width: 100%; } }
 .perfil .botao { box-shadow: 0 4px 0 #8c1466; margin-top: 6px; }
 .perfil .botao:active { transform: translateY(4px); box-shadow: none; }
 .numeros { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; margin: 0; }
@@ -18,7 +22,7 @@
 .titulo a, .titulo button { background: none; border: 0; padding: 6px; color: var(--rosa-claro); font-weight: 600; }
 .bloco { background: var(--superficie); border-radius: var(--raio-m); box-shadow: 0 6px 0 #111722; padding: 4px 18px; margin: 0; }
 section.bloco { display: grid; gap: 12px; padding-block: 16px; }
-.perfil-conquista, .espaco a, .evento { display: flex; gap: 14px; align-items: center; padding: 14px 0; }
+.perfil-conquista, .evento { display: flex; gap: 14px; align-items: center; padding: 14px 0; }
 .bloco li + li { border-top: 1px solid var(--linha); }
 .perfil-conquista > div { flex: 1; min-width: 0; }
 .medalha { flex: none; display: grid; place-items: center; width: 56px; height: 60px; border-radius: 16px; background: #ffd34d; color: #5a3600; box-shadow: 0 5px 0 #b5700a; }
@@ -29,7 +33,7 @@ section.bloco { display: grid; gap: 12px; padding-block: 16px; }
 .medidor progress::-webkit-progress-value { background: var(--rosa); box-shadow: inset 0 3px 0 var(--rosa-claro); }
 .medidor progress::-moz-progress-bar { background: var(--rosa); }
 .perfil-conquista .feita { color: #5fd38d; }
-.espaco a > span:last-child, .evento > div { display: grid; }
+.evento > div { display: grid; }
 .evento { padding: 10px 0; } .evento svg { flex: none; color: var(--rosa-claro); }
 .destaques { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
 .destaques li { display: grid; justify-items: center; gap: 10px; text-align: center; font-size: .8rem; border: 0 !important; }

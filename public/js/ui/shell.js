@@ -19,7 +19,7 @@ window.Graphos = window.Graphos || {};
 
   /* Links: as atividades usam nomes do site antigo; aqui são traduzidos para o novo mapa de páginas.
      (As atividades ficam em paginas/fases/; os destinos gerais, um ou dois níveis acima.) */
-  const DESTINOS = { "index.html": "../../index.html", "lab.html": "../laboratorio.html", "progresso.html": "../meu-espaco.html" };
+  const DESTINOS = { "index.html": "../../index.html", "lab.html": "../laboratorio.html", "progresso.html": "../configuracoes.html" };
   G.href = (h) => {
     const base = h.split("?")[0].split("#")[0];
     if (DESTINOS[base]) return DESTINOS[base] + h.slice(base.length);
